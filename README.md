@@ -1,182 +1,160 @@
-# 🎓 Examenopdracht: Spring Boot Backend
+# LEGO Collection API
 
-## 🧾 Opdrachtomschrijving
-Ontwikkel een **backendapplicatie** met behulp van **Spring Boot 4** en **Java 25** die een **REST API** voorziet voor een mobiele app.  
-De ontwikkelde REST API zal dienen als **backend** voor de mobiele applicatie die je (eventueel) ontwikkelt binnen het vak **Cross-Platform Development**.
+Backend (Spring Boot 4, Java 25) voor een mobiele app waarmee je LEGO-collecties bijhoudt, sets op een
+verlanglijst zet en reviews schrijft. Setgegevens (naam, jaar, aantal stukjes, afbeelding) komen van de
+externe [Rebrickable API](https://rebrickable.com/api/). De oorspronkelijke opdracht staat in
+[OPDRACHT.md](OPDRACHT.md).
 
-De opdracht bouwt verder op de technieken uit de cursus [spring-boot-backend-course](https://github.com/vives-backendprogramming/spring-boot-backend-course).
+## Publieke URL
 
-Je krijgt **veel vrijheid** bij het uitwerken van deze opdracht.  
-Zo bepaal je zelf:
-- hoe het **domeinmodel** van je backend (en bij uitbreiding je mobiele app) eruitziet;
-- welke **gegevens** je applicatie aanbiedt;
-- en hoe de verschillende **entiteiten** en **relaties** vorm krijgen.
+| | URL |
+|---|---|
+| API | _in te vullen na deploy_ |
+| Swagger UI | _in te vullen na deploy_`/swagger-ui.html` |
 
-> 💡 Denk na over een domein dat je interesseert of aansluit bij je mobiele app-idee. Een goed gekozen domein maakt het makkelijker om gemotiveerd te blijven en een sterk eindresultaat neer te zetten.
+## Standaardgebruikers
 
-## ⚙️ Vereisten
+Beide worden bij het opstarten aangemaakt als ze nog niet bestaan.
 
-Hoewel je veel vrijheid krijgt in de keuze van het domein en de uitwerking van je backend, moet je applicatie wél voldoen aan onderstaande **specificaties**.
+| Rol | Gebruikersnaam | Wachtwoord |
+|---|---|---|
+| ADMIN | `admin` | `Admin123!` |
+| USER | `user` | `User123!` |
 
-### 🔗 REST API
-Alle endpoints moeten voldoen aan de standaardprincipes van een **REST API**:
-- Gebruik van de correcte **HTTP-methodes** (`GET`, `POST`, `PUT`, `DELETE`, …)
-- Duidelijke en consistente **naamgeving** van de endpoints
-- Correct gebruik van **HTTP-statuscodes**
-- Correct gebruik van **headers** (bijv. een `Location`-header bij `201 Created`), **queryparameters** en **request-objecten**
-- **Paginering** van lijsten is optioneel: je bepaalt zelf of dit zinvol is voor je domein.
+De wachtwoorden zijn te overschrijven met `ADMIN_PASSWORD` en `USER_PASSWORD`. Dat werkt alleen bij de
+eerste aanmaak.
 
-### 🧩 Domeinmodel
-- Het domeinmodel bevat **minstens 3 entiteiten**.
-- Tussen minstens 2 entiteiten bestaat een **één-op-veel**-relatie.
-- Je mag uiteraard meer dan 3 entiteiten uitwerken indien dat nuttig is voor je domein.
+## Domeinmodel
 
-### 💾 Persistentie
-- De entiteiten worden **gepersisteerd** 
-- Je kiest zelf het type database (**relationeel** of **non-relationeel**) en de gebruikte persistentietechnologie (bijv. JPA, JDBC, MongoDB, ...).
-- Op je productieomgeving gebeurt je persistentie **on disk**, voor de ontwikkelomgeving mag dit **in-memory** zijn (zie **Profielen**).
+```
+User 1 ──< Collection 1 ──< CollectionItem >── 1 LegoSet
+User 1 ──< Review >── 1 LegoSet
+User 1 ──< WishlistItem >── 1 LegoSet
+```
 
-### 🧱 Architectuur
-- De applicatie wordt opgedeeld in **verschillende lagen** (bijv. controller, service, repository, model, …).
-- Entities worden **niet rechtstreeks** via de REST API blootgesteld: de API werkt met **request- en response-DTO's**. De business logica en transacties zitten in de **service-laag**.
+- Een `LegoSet` wordt bij het eerste gebruik uit Rebrickable geïmporteerd en daarna uit de eigen database gelezen.
+- Een collectie verwijderen verwijdert ook haar items.
+- Per gebruiker is er maximaal één review en één verlanglijstitem per set (anders `409`).
 
-### 🚀 Controllers
-- Je applicatie bevat **minstens 2 controllers**, elk verantwoordelijk voor een specifieke entiteit.
-- De controller die de entiteit aan de **één-kant** van de één-op-veel-relatie (de parent) beheert, bevat een **volledige CRUD-functionaliteit**:
+## Opstarten
 
-| Actie | Beschrijving |
-|-------|---------------|
-| **C** | Nieuwe resource aanmaken |
-| **R** | Volledige lijst teruggeven <br> Filteren/zoeken in lijst <br> Eén resource ophalen |
-| **U** | Aanpassen van een bestaande resource |
-| **D** | Verwijderen van een bestaande resource (rekening houdend met child records) |
+### Lokaal (profiel `dev`)
 
-- De tweede controller mag beperkter zijn en hoeft niet de volledige CRUD te implementeren.
-- Indien nuttig mag je uiteraard **extra controllers** voorzien.
+Vereist JDK 25. `dev` is het standaardprofiel en gebruikt een H2-database in het geheugen.
 
-### ✅ Validatie
-Alle **data** die naar de REST API wordt doorgestuurd, moet **server-side gevalideerd** worden.
+```powershell
+$env:REBRICKABLE_API_KEY = "jouw-key"
+.\gradlew.bat bootRun
+```
 
-Fouten worden centraal afgehandeld en teruggegeven in een **consistent formaat** (bijv. `ProblemDetail`):
-- ongeldige input leidt tot `400 Bad Request`, met vermelding van de foutieve velden;
-- een resource die niet bestaat leidt tot `404 Not Found`;
-- een conflict met bestaande data (bijv. een dubbele unieke waarde) leidt tot `409 Conflict`.
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- H2-console: http://localhost:8080/h2-console (JDBC-URL `jdbc:h2:mem:legodev`, gebruiker `sa`, geen wachtwoord)
 
-### 🌍 Externe API
-De backend roept **minstens één externe REST API** aan, en gebruikt die gegevens op een zinvolle manier in het eigen domein (bijv. gegevens opzoeken, aanvullen of importeren).
-- De externe API wordt aangeroepen via een HTTP-client van Spring, bij voorkeur een **declaratieve client** (`@HttpExchange`) of `RestClient`.
-- De configuratie (base URL, eventuele API-key, …) staat in de configuratie, niet hardcoded in de code. Een API-key of ander geheim komt **niet** in de GitHub-repository terecht.
-- Er zijn **timeouts** ingesteld (connect en read).
-- Fouten van de externe API worden netjes afgehandeld en vertaald naar eigen exceptions en correcte HTTP-statuscodes, bijvoorbeeld:
-    - `422 Unprocessable Content` wanneer de externe API onbruikbare of onvolledige gegevens teruggeeft;
-    - `502 Bad Gateway` wanneer de externe API niet bereikbaar is of zelf een fout teruggeeft.
+Zonder API-key start de applicatie ook, maar geeft alles wat Rebrickable nodig heeft `502`.
 
-## 🔒 Security
+### Docker Compose (profiel `prod`)
 
-Beveiliging vormt een essentieel onderdeel van de backendapplicatie.  
+Start de backend en een PostgreSQL-database op een gedeeld Docker-netwerk.
 
-### 🔐 Authenticatie met JWT
-De authenticatie en autorisatie gebeuren met **JWT** (JSON Web Token). Er wordt **geen externe identity provider** (OAuth2/OIDC) gebruikt.
+```powershell
+Copy-Item .env.example .env   # vul daarna de waarden in
+docker compose up --build
+```
 
-- De applicatie beheert zelf de gebruikers: gebruikersnamen en wachtwoorden worden in de database bewaard, de wachtwoorden **versleuteld met BCrypt** (nooit in plain text).
-- De applicatie voorziet eigen authenticatie-endpoints voor **registratie** en **login**.
-- Een gebruiker die zich registreert, krijgt automatisch de **standaardrol** (de rol met de minste rechten). Een gebruiker kan zichzelf nooit een hogere rol (bijv. admin) toekennen.
-- Na een geslaagde login ontvangt de gebruiker een JWT, dat bij elke request wordt meegestuurd in de header `Authorization: Bearer <token>`.
-- De applicatie valideert het token (handtekening en vervaldatum) en geeft enkel toegang aan geauthenticeerde gebruikers met de juiste rol.
-- De geheime sleutel en de geldigheidsduur van het token staan in de configuratie, niet hardcoded in de code.
+De gegevens blijven bewaard in het volume `db-data`. `docker compose down -v` wist ze.
 
-### 👥 Rollen en autorisatie
-In de applicatie zijn **minstens twee gebruikersrollen** voorzien.
-Deze rollen worden opgenomen in het JWT dat aan de backend wordt doorgestuurd.  
-Op basis van deze rollen worden endpoints afgeschermd in de applicatie.
+## Profielen en configuratie
 
-Sommige endpoints zijn enkel toegankelijk voor gebruikers met een specifieke rol.  
-Andere endpoints zijn afgeschermd en enkel beschikbaar voor een andere rol.
+Kies een profiel met de variabele `SPRING_PROFILES_ACTIVE` (`dev` of `prod`).
 
-Voor beide rollen moet er een **standaardgebruiker** met wachtwoord voorzien zijn, die bij het opstarten van de applicatie in de database aanwezig is.
-Deze standaardgebruikers en hun bijhorende inloggegevens moeten **beschreven worden in de README** van je project, zodat tijdens evaluatie eenvoudig kan ingelogd worden.
+| | `dev` | `prod` |
+|---|---|---|
+| Database | H2 in-memory, bij elke start opnieuw | PostgreSQL op schijf |
+| H2-console | aan | uit |
+| Geheimen | onveilig standaard JWT-secret | enkel via environment variables |
 
-### 🔑 Beveiligde endpoints
-De beveiliging van de endpoints wordt gerealiseerd via **Spring Security**.  
-Er wordt gecontroleerd of een gebruiker geauthenticeerd is en of die gebruiker over de juiste rol beschikt om een bepaalde actie uit te voeren.  
-De applicatie geeft correcte HTTP-statuscodes terug:
-- `401 Unauthorized` bij een ontbrekend, ongeldig of verlopen token, en bij een mislukte login;
-- `403 Forbidden` wanneer een geauthenticeerde gebruiker niet over de vereiste rol beschikt.
+| Variabele | Nodig in | Betekenis |
+|---|---|---|
+| `REBRICKABLE_API_KEY` | prod (dev optioneel) | API-key van Rebrickable |
+| `JWT_SECRET` | prod | Ondertekeningssleutel, minstens 32 tekens |
+| `DB_URL` | prod | JDBC-URL, of gebruik `DB_HOST`, `DB_PORT` en `DB_NAME` |
+| `DB_USERNAME`, `DB_PASSWORD` | prod | Databasegegevens |
+| `JWT_EXPIRATION` | optioneel | Geldigheid van het token, standaard `PT2H` |
 
-Alle endpoints moeten correct omgaan met toegangsrechten, tokens en foutscenario’s, zodat de applicatie veilig en betrouwbaar blijft.
+De basis-URL en de timeouts van Rebrickable (3 s connect, 5 s read) staan in
+`src/main/resources/application.properties`.
 
-## 🧪 Technische vereisten
+## Authenticatie
 
-Naast de functionele vereisten moet je backend ook aan volgende **technische criteria** voldoen.
+1. `POST /api/auth/register` met `username`, `email` en `password` (minstens 8 tekens). Een nieuwe account is altijd `USER`.
+2. `POST /api/auth/login` geeft een JWT terug.
+3. Stuur bij elke request de header `Authorization: Bearer <token>` mee. In Swagger UI: knop **Authorize**.
 
-### 🧩 Testen
-- De **controller-laag** (REST API-functionaliteit) wordt **uitvoerig getest**, bijvoorbeeld met `@WebMvcTest`.  
-  Hierbij test je zowel:
-    - het **verwachte gedrag** (happy flow);
-    - als **mogelijke foutscenario’s** (error handling, edge cases, …).
-- Alle **niet-standaard databasequeries** in de **repository-laag** (eigen query methods, `@Query`, …) worden eveneens uitgebreid getest, bijvoorbeeld met `@DataJpaTest`.
-- De **client voor de externe API** wordt getest zonder de echte externe API aan te roepen, bijvoorbeeld met `@RestClientTest`, zowel voor een geslaagde call als voor de foutscenario's.
-- De **beveiligde endpoints** worden getest om na te gaan of:
-    - enkel geauthenticeerde gebruikers toegang krijgen;
-    - enkel gebruikers met de juiste rol bepaalde acties kunnen uitvoeren;
-    - foutieve of ontbrekende tokens correct leiden tot `401 Unauthorized` of `403 Forbidden` responses.
-- De tests draaien zonder extra setup: ze zijn niet afhankelijk van de productiedatabase of van de echte externe API.
-- Elke test maakt via een duidelijke naam (of `@DisplayName`) duidelijk welk gedrag getest wordt, en controleert dat gedrag met assertions.
+## Endpoints
 
-### 📘 API-documentatie
-- De volledige REST API wordt **gedocumenteerd met Swagger** (OpenAPI).  
-  Dit maakt het mogelijk om alle endpoints eenvoudig te verkennen en te testen.
-- In de Swagger-documentatie moet duidelijk aangegeven zijn:
-    - welke endpoints authenticatie vereisen;
-    - welke rollen toegang hebben tot elk endpoint;
-- De Swagger-UI moet ook bruikbaar zijn in combinatie met de securityconfiguratie, zodat geauthenticeerde requests kunnen worden uitgevoerd met een geldig token.
+| Methode en pad | Rol | Doel |
+|---|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login` | iedereen | Registreren en inloggen |
+| `GET /api/users/me` | USER, ADMIN | Eigen account |
+| `GET /api/users` | ADMIN | Alle gebruikers |
+| `DELETE /api/users/{id}` | ADMIN | Gebruiker en al zijn gegevens verwijderen (niet jezelf) |
+| `DELETE /api/admin/reviews/{id}` | ADMIN | Eender welke review verwijderen |
+| `GET /api/collections?name=` | USER | Eigen collecties, filteren op (deel van) de naam |
+| `POST /api/collections`, `GET/PUT/DELETE /api/collections/{id}` | USER | Collectie beheren |
+| `GET/POST /api/collections/{id}/items`, `GET/PUT/DELETE .../items/{itemId}` | USER | Sets in een collectie |
+| `GET/POST /api/reviews`, `GET/PUT/DELETE /api/reviews/{id}` | USER | Eigen reviews |
+| `GET/POST /api/wishlist`, `GET/PUT/DELETE /api/wishlist/{id}` | USER | Eigen verlanglijst |
+| `GET /api/sets?search=` | USER, ADMIN | Sets zoeken op Rebrickable |
+| `GET /api/sets/{setNumber}` | USER, ADMIN | Details van een set, bv. `10295-1` |
+| `GET /api/sets/{setNumber}/reviews` | USER, ADMIN | Alle reviews van een set |
 
-### ⚙️ Profielen
-De applicatie maakt gebruik van **minstens twee Spring-profielen**, bijvoorbeeld `dev` en `prod`.  
-Elk profiel vertegenwoordigt een **afzonderlijke runtime-omgeving**.
+Lijsten zijn niet gepagineerd. De collecties van een andere gebruiker geven `404`, zodat hun bestaan niet
+uitlekt.
 
-- Voor elk profiel is een **eigen database** voorzien.  
-  De `dev`-omgeving gebruikt een afzonderlijke ontwikkelingsdatabase die veilig mag worden overschreven of herstart.  Dit mag in-memory zijn, maar hoeft niet.
-  De `prod`-omgeving gebruikt een **aparte productiedatabase** met eigen connectieparameters en gegevens. Deze database is on-disk.
-- De databanken mogen zowel lokaal als in de cloud worden gehost, zolang ze **duidelijk gescheiden** zijn.
-- Het gekozen actieve profiel bepaalt automatisch welke databankverbinding en instellingen worden gebruikt bij het opstarten van de applicatie.
-- De applicatie wordt publiek beschikbaar gesteld voor de mobiele app onder het productieprofiel.
-- **Geheimen** (JWT-secret, databasewachtwoord, API-keys, …) worden voor de productieomgeving aangeleverd via **environment variables** en komen niet in de GitHub-repository terecht.
+### Voorbeeld
 
-> 💡 Tip: documenteer in de README hoe de profielen worden geactiveerd en hoe de bijhorende databases geconfigureerd zijn, zodat tijdens evaluatie eenvoudig kan overgeschakeld worden tussen `dev` en `prod`.
+```json
+POST /api/collections/1/items
+{ "setNumber": "10295-1", "purchasePrice": 149.99, "purchaseDate": "2025-05-01", "condition": "Nieuw" }
+```
 
-### 🐳 Docker en containerisatie
+## Foutafhandeling
 
-De volledige applicatie kan worden uitgevoerd in **Docker-containers**, inclusief de backend en de database.  
-Het doel is dat de volledige stack eenvoudig kan worden gedeployed en getest, met alle componenten gescheiden maar verbonden via een Docker-netwerk.
+Alle fouten volgen `ProblemDetail`. Bij validatiefouten staan de velden in `errors`.
 
-### ☁️ Clouddeploy
-- Je applicatie is tijdens de periode tussen het **indienen** en de **mondelinge verdediging publiek beschikbaar in de cloud**.
-- Kies zelf de cloudomgeving (bijv. Render, Railway, Heroku, Azure, AWS, …).
+| Status | Wanneer |
+|---|---|
+| 400 | Ongeldige invoer |
+| 401 | Geen, ongeldig of verlopen token, of mislukte login |
+| 403 | Rol heeft geen toegang |
+| 404 | Resource bestaat niet |
+| 409 | Conflict (dubbele gebruikersnaam, e-mail, review of verlanglijstitem) |
+| 422 | Rebrickable kent de set niet of geeft onvolledige gegevens |
+| 502 | Rebrickable is niet bereikbaar of geeft een fout |
 
-## 📦 Instructies voor indienen
+## Testen
 
-Bij het indienen van je examenproject moet je ervoor zorgen dat alle onderdelen volledig aanwezig zijn. Volg onderstaande richtlijnen zorgvuldig:
+```powershell
+.\gradlew.bat test
+```
 
-### 1. GitHub repository
-- Het volledige project staat op de GitHub repository die je kreeg voor **DevOps & Cloud Computing**
+De tests hebben geen netwerk, API-key of externe database nodig.
 
-### 2. README.md
-- Het project bevat een README bestand waarin het volledige project beschreven staat, instructies voor het opstarten van de applicatie en de containers, configuratie, eventuele testdata, standaardgebruikers voor beide rollen met wachtwoord, de publieke URL van de applicatie en van de Swagger UI, ...
+| Soort | Map |
+|---|---|
+| Controllers (`@WebMvcTest`) | `src/test/java/.../controller` |
+| Repository-queries (`@DataJpaTest`) | `.../repository` |
+| Rebrickable-client (`@RestClientTest` en timeout) | `.../client` |
+| Security met echte tokens | `.../security` |
+| Volledige flow door alle lagen | `.../integration` |
 
-### 3. Docker en containerisatie
-- Voeg een **Docker Compose-configuratie** toe waarmee de volledige stack samen kan worden opgestart.
-- Controleer vooraf dat de containers correct opstarten en met elkaar kunnen communiceren.
+## Deploy op Render
 
-### 4. Testen en documentatie
-- Zorg dat de **Swagger-documentatie** beschikbaar is en de endpoints correct beschrijft.
-- Alle tests moeten foutloos runnen.
+1. Push de repository naar GitHub.
+2. Kies in Render **New > Blueprint** en selecteer de repository. `render.yaml` maakt de webservice en de database aan.
+3. Vul `REBRICKABLE_API_KEY` in wanneer Render erom vraagt. `JWT_SECRET` wordt automatisch gegenereerd.
+4. Vul de publieke URL's bovenaan deze README in.
 
-### 5. Deadline
-- Je vindt de deadline terug op Toledo.
-- Het project moet vóór de opgegeven deadline **volledig** op je GitHub repository staan.
-- Controleer dat alle vereiste bestanden aanwezig zijn en dat de README up-to-date is.
-
-## 🏆 Evaluatie
-
-[EVALUATIE.md](EVALUATIE.md)
+Let op bij het gratis plan: de service valt in slaap zonder verkeer (de eerste request duurt dan lang) en
+de gratis database vervalt na een beperkte periode. Controleer dat ze nog bestaat op het moment van je
+verdediging.
