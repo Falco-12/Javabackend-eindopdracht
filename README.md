@@ -104,12 +104,26 @@ De basis-URL en de timeouts van Rebrickable (3 s connect, 5 s read) staan in
 | `GET/POST /api/collections/{id}/items`, `GET/PUT/DELETE .../items/{itemId}` | USER | Sets in een collectie |
 | `GET/POST /api/reviews`, `GET/PUT/DELETE /api/reviews/{id}` | USER | Eigen reviews |
 | `GET/POST /api/wishlist`, `GET/PUT/DELETE /api/wishlist/{id}` | USER | Eigen verlanglijst |
-| `GET /api/sets?search=` | USER, ADMIN | Sets zoeken op Rebrickable |
+| `GET /api/sets?search=&page=&size=` | USER, ADMIN | Alle sets van Rebrickable, per pagina |
 | `GET /api/sets/{setNumber}` | USER, ADMIN | Details van een set, bv. `10295-1` |
 | `GET /api/sets/{setNumber}/reviews` | USER, ADMIN | Alle reviews van een set |
 
-Lijsten zijn niet gepagineerd. De collecties van een andere gebruiker geven `404`, zodat hun bestaan niet
-uitlekt.
+Enkel de lijst van alle sets is gepagineerd. De collecties van een andere gebruiker geven `404`, zodat hun
+bestaan niet uitlekt.
+
+### Alle sets bekijken
+
+`GET /api/sets?page=1&size=20` geeft alle sets van Rebrickable per pagina. `page` begint bij 1, `size` is
+maximaal 100 en `search` (minstens 2 tekens) is optioneel. Een pagina voorbij de laatste geeft `404`.
+
+```json
+{
+  "sets": [ { "setNumber": "10295-1", "name": "Porsche 911", "year": 2021, "numParts": 1458, "imageUrl": "..." } ],
+  "page": 1, "size": 20, "totalElements": 45, "totalPages": 3
+}
+```
+
+Gebruik `setNumber` uit deze lijst om een set aan een collectie of de verlanglijst toe te voegen.
 
 ### Voorbeeld
 

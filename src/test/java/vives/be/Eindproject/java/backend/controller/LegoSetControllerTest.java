@@ -7,6 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
 import vives.be.Eindproject.java.backend.exception.ExternalApiException;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
@@ -38,12 +39,25 @@ class LegoSetControllerTest extends ControllerTestSupport {
 	private ReviewService reviewService;
 
 	@Test
-	void searchReturnsMatchingSets() throws Exception {
-		when(legoSetService.search("porsche")).thenReturn(List.of(SET));
+	void allSetsAreListedWithDefaultPaging() throws Exception {
+		when(legoSetService.findAll(null, 1, 20))
+				.thenReturn(new LegoSetPageResponse(List.of(SET), 1, 20, 45, 3));
 
-		mockMvc.perform(get("/api/sets").param("search", "porsche").with(asUser()))
+		mockMvc.perform(get("/api/sets").with(asUser()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].setNumber").value("10295-1"));
+				.andExpect(jsonPath("$.sets[0].setNumber").value("10295-1"))
+				.andExpect(jsonPath("$.totalElements").value(45))
+				.andExpect(jsonPath("$.totalPages").value(3));
+	}
+
+	@Test
+	void searchAndPagingParametersArePassedOn() throws Exception {
+		when(legoSetService.findAll("porsche", 2, 50))
+				.thenReturn(new LegoSetPageResponse(List.of(SET), 2, 50, 51, 2));
+
+		mockMvc.perform(get("/api/sets?search=porsche&page=2&size=50").with(asUser()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page").value(2));
 	}
 
 	@Test
@@ -55,16 +69,27 @@ class LegoSetControllerTest extends ControllerTestSupport {
 	}
 
 	@Test
-	void searchWithoutTermIsRejected() throws Exception {
-		mockMvc.perform(get("/api/sets").with(asUser()))
-				.andExpect(status().isBadRequest());
+	void pageAndSizeOutsideTheLimitsAreRejected() throws Exception {
+		mockMvc.perform(get("/api/sets?page=0&size=101").with(asUser()))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.page").exists())
+				.andExpect(jsonPath("$.errors.size").exists());
+		verifyNoInteractions(legoSetService);
 	}
 
 	@Test
-	void searchFailureOfRebrickableGivesBadGateway() throws Exception {
-		when(legoSetService.search("porsche")).thenThrow(new ExternalApiException("down", null));
+	void pageBeyondTheLastOneGivesNotFound() throws Exception {
+		when(legoSetService.findAll(null, 999, 20)).thenThrow(new ResourceNotFoundException("Page", 999));
 
-		mockMvc.perform(get("/api/sets").param("search", "porsche").with(asUser()))
+		mockMvc.perform(get("/api/sets?page=999").with(asUser()))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void failureOfRebrickableGivesBadGateway() throws Exception {
+		when(legoSetService.findAll(null, 1, 20)).thenThrow(new ExternalApiException("down", null));
+
+		mockMvc.perform(get("/api/sets").with(asUser()))
 				.andExpect(status().isBadGateway());
 	}
 

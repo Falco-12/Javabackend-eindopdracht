@@ -14,8 +14,6 @@ import vives.be.Eindproject.java.backend.exception.UnusableExternalDataException
 @Component
 public class RebrickableGateway {
 
-	private static final int SEARCH_LIMIT = 20;
-
 	private final RebrickableHttpClient client;
 
 	public RebrickableGateway(RebrickableHttpClient client) {
@@ -38,17 +36,21 @@ public class RebrickableGateway {
 		return Optional.of(set);
 	}
 
-	public List<RebrickableSet> searchSets(String search) {
+	/** All sets, or only those matching the search term. Empty when the page does not exist. */
+	public Optional<RebrickableSearchResult> listSets(String search, int page, int size) {
 		RebrickableSearchResult result;
 		try {
-			result = client.searchSets(search, SEARCH_LIMIT);
+			result = client.listSets(search, page, size);
+		} catch (HttpClientErrorException.NotFound exception) {
+			return Optional.empty();
 		} catch (RestClientException exception) {
 			throw unavailable(exception);
 		}
-		if (result == null || result.results() == null) {
-			throw new UnusableExternalDataException("Rebrickable returned an incomplete search result");
+		if (result == null || result.count() == null || result.results() == null) {
+			throw new UnusableExternalDataException("Rebrickable returned an incomplete list of sets");
 		}
-		return result.results().stream().filter(RebrickableSet::isUsable).toList();
+		List<RebrickableSet> usable = result.results().stream().filter(RebrickableSet::isUsable).toList();
+		return Optional.of(new RebrickableSearchResult(result.count(), usable));
 	}
 
 	private static ExternalApiException unavailable(RestClientException cause) {

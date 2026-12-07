@@ -27,6 +27,8 @@ class RebrickableGatewayTest {
 
 	private static final String SET_URL = "https://rebrickable.test/api/v3/lego/sets/10295-1/";
 
+	private static final String LIST_URL = "https://rebrickable.test/api/v3/lego/sets/";
+
 	@Autowired
 	private RebrickableGateway gateway;
 
@@ -86,28 +88,51 @@ class RebrickableGatewayTest {
 	}
 
 	@Test
+	void listWithoutSearchTermRequestsAllSets() {
+		server.expect(requestTo(LIST_URL + "?page=2&page_size=50"))
+				.andRespond(withSuccess("""
+						{"count":51,"results":[{"set_num":"10295-1","name":"Porsche 911"}]}
+						""", MediaType.APPLICATION_JSON));
+
+		RebrickableSearchResult result = gateway.listSets(null, 2, 50).orElseThrow();
+
+		assertThat(result.count()).isEqualTo(51);
+		assertThat(result.results()).extracting(RebrickableSet::setNumber).containsExactly("10295-1");
+		server.verify();
+	}
+
+	@Test
 	void searchReturnsOnlyUsableSets() {
-		server.expect(requestTo("https://rebrickable.test/api/v3/lego/sets/?search=porsche&page_size=20"))
+		server.expect(requestTo(LIST_URL + "?search=porsche&page=1&page_size=20"))
 				.andRespond(withSuccess("""
 						{"count":2,"results":[{"set_num":"10295-1","name":"Porsche 911"},{"set_num":"1-1"}]}
 						""", MediaType.APPLICATION_JSON));
 
-		assertThat(gateway.searchSets("porsche")).extracting(RebrickableSet::setNumber).containsExactly("10295-1");
+		assertThat(gateway.listSets("porsche", 1, 20).orElseThrow().results())
+				.extracting(RebrickableSet::setNumber)
+				.containsExactly("10295-1");
 	}
 
 	@Test
-	void searchWithoutResultListIsUnusable() {
-		server.expect(requestTo("https://rebrickable.test/api/v3/lego/sets/?search=porsche&page_size=20"))
+	void pageThatDoesNotExistGivesAnEmptyResult() {
+		server.expect(requestTo(LIST_URL + "?page=999&page_size=20")).andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+		assertThat(gateway.listSets(null, 999, 20)).isEmpty();
+	}
+
+	@Test
+	void listWithoutResultsIsUnusable() {
+		server.expect(requestTo(LIST_URL + "?page=1&page_size=20"))
 				.andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
-		assertThatThrownBy(() -> gateway.searchSets("porsche")).isInstanceOf(UnusableExternalDataException.class);
+		assertThatThrownBy(() -> gateway.listSets(null, 1, 20)).isInstanceOf(UnusableExternalDataException.class);
 	}
 
 	@Test
-	void failingSearchBecomesExternalApiException() {
-		server.expect(requestTo("https://rebrickable.test/api/v3/lego/sets/?search=porsche&page_size=20"))
+	void failingListBecomesExternalApiException() {
+		server.expect(requestTo(LIST_URL + "?page=1&page_size=20"))
 				.andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
 
-		assertThatThrownBy(() -> gateway.searchSets("porsche")).isInstanceOf(ExternalApiException.class);
+		assertThatThrownBy(() -> gateway.listSets(null, 1, 20)).isInstanceOf(ExternalApiException.class);
 	}
 }

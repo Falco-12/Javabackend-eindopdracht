@@ -12,6 +12,8 @@ public interface RebrickableHttpClient {
 	RebrickableSet getSet(@PathVariable String setNumber);
 
 	@GetExchange("/lego/sets/")
-	RebrickableSearchResult searchSets(@RequestParam("search") String search,
+	RebrickableSearchResult listSets(
+			@RequestParam(name = "search", required = false) String search,
+			@RequestParam("page") int page,
 			@RequestParam("page_size") int pageSize);
 }

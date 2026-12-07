@@ -2,7 +2,8 @@ package vives.be.Eindproject.java.backend.controller;
 
 import java.util.List;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 
+import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
 import vives.be.Eindproject.java.backend.dto.ReviewResponse;
 import vives.be.Eindproject.java.backend.dto.SetNumbers;
@@ -34,10 +36,12 @@ public class LegoSetController {
 	}
 
 	@GetMapping
-	@Operation(summary = "USER, ADMIN: search sets on Rebrickable")
-	public ResponseEntity<List<LegoSetResponse>> search(
-			@RequestParam @NotBlank @Size(min = 2, max = 100) String search) {
-		return ResponseEntity.ok(legoSetService.search(search.trim()));
+	@Operation(summary = "USER, ADMIN: all sets from Rebrickable, per page, optionally filtered by a search term")
+	public ResponseEntity<LegoSetPageResponse> getSets(
+			@RequestParam(required = false) @Size(min = 2, max = 100) String search,
+			@RequestParam(defaultValue = "1") @Min(1) int page,
+			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+		return ResponseEntity.ok(legoSetService.findAll(search == null ? null : search.trim(), page, size));
 	}
 
 	@GetMapping("/{setNumber}")
