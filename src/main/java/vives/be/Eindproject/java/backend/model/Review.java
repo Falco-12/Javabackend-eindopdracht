@@ -4,25 +4,31 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "reviews")
+@Table(name = "reviews", uniqueConstraints = @UniqueConstraint(columnNames = { "user_id", "lego_set_id" }))
 public class Review {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "user_id", nullable = false)
-	private Long userId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "user_id", nullable = false)
+	private User user;
 
-	@Column(nullable = false)
-	private String brickLinkSetId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "lego_set_id", nullable = false)
+	private LegoSet legoSet;
 
 	@Column(nullable = false)
 	private Integer rating;
@@ -33,12 +39,12 @@ public class Review {
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 
-	public Review() {
+	protected Review() {
 	}
 
-	public Review(Long userId, String brickLinkSetId, Integer rating, String comment) {
-		this.userId = userId;
-		this.brickLinkSetId = brickLinkSetId;
+	public Review(User user, LegoSet legoSet, Integer rating, String comment) {
+		this.user = user;
+		this.legoSet = legoSet;
 		this.rating = rating;
 		this.comment = comment;
 	}
@@ -54,24 +60,16 @@ public class Review {
 		return id;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public User getUser() {
+		return user;
 	}
 
-	public Long getUserId() {
-		return userId;
+	public LegoSet getLegoSet() {
+		return legoSet;
 	}
 
-	public void setUserId(Long userId) {
-		this.userId = userId;
-	}
-
-	public String getBrickLinkSetId() {
-		return brickLinkSetId;
-	}
-
-	public void setBrickLinkSetId(String brickLinkSetId) {
-		this.brickLinkSetId = brickLinkSetId;
+	public void setLegoSet(LegoSet legoSet) {
+		this.legoSet = legoSet;
 	}
 
 	public Integer getRating() {
@@ -92,9 +90,5 @@ public class Review {
 
 	public LocalDateTime getCreatedAt() {
 		return createdAt;
-	}
-
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
 	}
 }

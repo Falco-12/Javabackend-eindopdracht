@@ -5,9 +5,12 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -18,29 +21,31 @@ public class CollectionItem {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "collection_id", nullable = false)
-	private Long collectionId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "collection_id", nullable = false)
+	private Collection collection;
 
-	@Column(nullable = false)
-	private String brickLinkSetId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "lego_set_id", nullable = false)
+	private LegoSet legoSet;
 
 	@Column(precision = 10, scale = 2)
 	private BigDecimal purchasePrice;
 
 	private LocalDate purchaseDate;
 
+	@Column(name = "item_condition", length = 100)
 	private String condition;
 
 	@Column(length = 2000)
 	private String notes;
 
-	public CollectionItem() {
+	protected CollectionItem() {
 	}
 
-	public CollectionItem(Long collectionId, String brickLinkSetId, BigDecimal purchasePrice,
-			LocalDate purchaseDate, String condition, String notes) {
-		this.collectionId = collectionId;
-		this.brickLinkSetId = brickLinkSetId;
+	public CollectionItem(LegoSet legoSet, BigDecimal purchasePrice, LocalDate purchaseDate,
+			String condition, String notes) {
+		this.legoSet = legoSet;
 		this.purchasePrice = purchasePrice;
 		this.purchaseDate = purchaseDate;
 		this.condition = condition;
@@ -51,24 +56,20 @@ public class CollectionItem {
 		return id;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public Collection getCollection() {
+		return collection;
 	}
 
-	public Long getCollectionId() {
-		return collectionId;
+	void setCollection(Collection collection) {
+		this.collection = collection;
 	}
 
-	public void setCollectionId(Long collectionId) {
-		this.collectionId = collectionId;
+	public LegoSet getLegoSet() {
+		return legoSet;
 	}
 
-	public String getBrickLinkSetId() {
-		return brickLinkSetId;
-	}
-
-	public void setBrickLinkSetId(String brickLinkSetId) {
-		this.brickLinkSetId = brickLinkSetId;
+	public void setLegoSet(LegoSet legoSet) {
+		this.legoSet = legoSet;
 	}
 
 	public BigDecimal getPurchasePrice() {

@@ -6,7 +6,7 @@ import java.time.LocalDate;
 public record CollectionItemResponse(
 		Long id,
 		Long collectionId,
-		String brickLinkSetId,
+		LegoSetResponse set,
 		BigDecimal purchasePrice,
 		LocalDate purchaseDate,
 		String condition,

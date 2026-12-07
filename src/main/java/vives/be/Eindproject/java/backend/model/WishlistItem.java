@@ -4,25 +4,31 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "wishlists")
-public class Wishlist {
+@Table(name = "wishlist_items", uniqueConstraints = @UniqueConstraint(columnNames = { "user_id", "lego_set_id" }))
+public class WishlistItem {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "user_id", nullable = false)
-	private Long userId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "user_id", nullable = false)
+	private User user;
 
-	@Column(nullable = false)
-	private String brickLinkSetId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "lego_set_id", nullable = false)
+	private LegoSet legoSet;
 
 	@Column(nullable = false)
 	private Integer priority;
@@ -30,12 +36,12 @@ public class Wishlist {
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime addedAt;
 
-	public Wishlist() {
+	protected WishlistItem() {
 	}
 
-	public Wishlist(Long userId, String brickLinkSetId, Integer priority) {
-		this.userId = userId;
-		this.brickLinkSetId = brickLinkSetId;
+	public WishlistItem(User user, LegoSet legoSet, Integer priority) {
+		this.user = user;
+		this.legoSet = legoSet;
 		this.priority = priority;
 	}
 
@@ -50,24 +56,16 @@ public class Wishlist {
 		return id;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public User getUser() {
+		return user;
 	}
 
-	public Long getUserId() {
-		return userId;
+	public LegoSet getLegoSet() {
+		return legoSet;
 	}
 
-	public void setUserId(Long userId) {
-		this.userId = userId;
-	}
-
-	public String getBrickLinkSetId() {
-		return brickLinkSetId;
-	}
-
-	public void setBrickLinkSetId(String brickLinkSetId) {
-		this.brickLinkSetId = brickLinkSetId;
+	public void setLegoSet(LegoSet legoSet) {
+		this.legoSet = legoSet;
 	}
 
 	public Integer getPriority() {
@@ -80,9 +78,5 @@ public class Wishlist {
 
 	public LocalDateTime getAddedAt() {
 		return addedAt;
-	}
-
-	public void setAddedAt(LocalDateTime addedAt) {
-		this.addedAt = addedAt;
 	}
 }

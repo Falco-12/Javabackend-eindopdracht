@@ -1,12 +1,19 @@
 package vives.be.Eindproject.java.backend.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -24,19 +31,23 @@ public class Collection {
 	@Column(length = 2000)
 	private String description;
 
-	@Column(name = "user_id", nullable = false)
-	private Long userId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "user_id", nullable = false)
+	private User owner;
+
+	@OneToMany(mappedBy = "collection", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<CollectionItem> items = new ArrayList<>();
 
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 
-	public Collection() {
+	protected Collection() {
 	}
 
-	public Collection(String name, String description, Long userId) {
+	public Collection(String name, String description, User owner) {
 		this.name = name;
 		this.description = description;
-		this.userId = userId;
+		this.owner = owner;
 	}
 
 	@PrePersist
@@ -46,12 +57,13 @@ public class Collection {
 		}
 	}
 
-	public Long getId() {
-		return id;
+	public void addItem(CollectionItem item) {
+		items.add(item);
+		item.setCollection(this);
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public Long getId() {
+		return id;
 	}
 
 	public String getName() {
@@ -70,19 +82,15 @@ public class Collection {
 		this.description = description;
 	}
 
-	public Long getUserId() {
-		return userId;
+	public User getOwner() {
+		return owner;
 	}
 
-	public void setUserId(Long userId) {
-		this.userId = userId;
+	public List<CollectionItem> getItems() {
+		return items;
 	}
 
 	public LocalDateTime getCreatedAt() {
 		return createdAt;
-	}
-
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
 	}
 }

@@ -1,4 +1,6 @@
 package vives.be.Eindproject.java.backend.dto;
 
-public record UserResponse(Long id, String username, String email) {
+import vives.be.Eindproject.java.backend.model.Role;
+
+public record UserResponse(Long id, String username, String email, Role role) {
 }

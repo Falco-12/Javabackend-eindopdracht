@@ -9,9 +9,9 @@ import vives.be.Eindproject.java.backend.model.Collection;
 
 public interface CollectionRepository extends JpaRepository<Collection, Long> {
 
-	List<Collection> findAllByUserIdOrderByCreatedAtDesc(Long userId);
+	List<Collection> findAllByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 
-	Optional<Collection> findByIdAndUserId(Long id, Long userId);
+	List<Collection> findAllByOwnerIdAndNameContainingIgnoreCaseOrderByCreatedAtDesc(Long ownerId, String name);
 
-	boolean existsByIdAndUserId(Long id, Long userId);
+	Optional<Collection> findByIdAndOwnerId(Long id, Long ownerId);
 }

@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 
 public record ReviewResponse(
 		Long id,
-		Long userId,
-		String brickLinkSetId,
+		String username,
+		LegoSetResponse set,
 		Integer rating,
 		String comment,
 		LocalDateTime createdAt) {

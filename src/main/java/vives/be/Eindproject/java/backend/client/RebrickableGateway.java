@@ -1,0 +1,57 @@
+package vives.be.Eindproject.java.backend.client;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
+
+import vives.be.Eindproject.java.backend.exception.ExternalApiException;
+import vives.be.Eindproject.java.backend.exception.UnusableExternalDataException;
+
+/** Calls Rebrickable and translates its failures into our own exceptions. */
+@Component
+public class RebrickableGateway {
+
+	private static final int SEARCH_LIMIT = 20;
+
+	private final RebrickableHttpClient client;
+
+	public RebrickableGateway(RebrickableHttpClient client) {
+		this.client = client;
+	}
+
+	/** Empty when Rebrickable does not know the set. */
+	public Optional<RebrickableSet> findSet(String setNumber) {
+		RebrickableSet set;
+		try {
+			set = client.getSet(setNumber);
+		} catch (HttpClientErrorException.NotFound exception) {
+			return Optional.empty();
+		} catch (RestClientException exception) {
+			throw unavailable(exception);
+		}
+		if (set == null || !set.isUsable()) {
+			throw new UnusableExternalDataException("Rebrickable returned incomplete data for set " + setNumber);
+		}
+		return Optional.of(set);
+	}
+
+	public List<RebrickableSet> searchSets(String search) {
+		RebrickableSearchResult result;
+		try {
+			result = client.searchSets(search, SEARCH_LIMIT);
+		} catch (RestClientException exception) {
+			throw unavailable(exception);
+		}
+		if (result == null || result.results() == null) {
+			throw new UnusableExternalDataException("Rebrickable returned an incomplete search result");
+		}
+		return result.results().stream().filter(RebrickableSet::isUsable).toList();
+	}
+
+	private static ExternalApiException unavailable(RestClientException cause) {
+		return new ExternalApiException("Rebrickable is currently unavailable", cause);
+	}
+}

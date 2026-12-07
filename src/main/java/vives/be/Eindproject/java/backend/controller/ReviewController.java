@@ -5,6 +5,7 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,15 +14,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 import vives.be.Eindproject.java.backend.dto.ReviewRequest;
 import vives.be.Eindproject.java.backend.dto.ReviewResponse;
+import vives.be.Eindproject.java.backend.security.CurrentUserId;
 import vives.be.Eindproject.java.backend.service.ReviewService;
 
 @RestController
-@RequestMapping("/api/users/{userId}/reviews")
+@RequestMapping("/api/reviews")
 public class ReviewController {
 
 	private final ReviewService reviewService;
@@ -31,18 +36,21 @@ public class ReviewController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<ReviewResponse>> getReviews(@PathVariable Long userId) {
+	@Operation(summary = "USER: list your reviews")
+	public ResponseEntity<List<ReviewResponse>> getAll(@CurrentUserId Long userId) {
 		return ResponseEntity.ok(reviewService.findAll(userId));
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<ReviewResponse> getReview(@PathVariable Long userId, @PathVariable Long id) {
+	@Operation(summary = "USER: one of your reviews")
+	public ResponseEntity<ReviewResponse> getOne(@CurrentUserId Long userId, @PathVariable Long id) {
 		return ResponseEntity.ok(reviewService.findById(userId, id));
 	}
 
 	@PostMapping
-	public ResponseEntity<ReviewResponse> createReview(
-			@PathVariable Long userId, @Valid @RequestBody ReviewRequest request) {
+	@ResponseStatus(HttpStatus.CREATED)
+	@Operation(summary = "USER: add a review")
+	public ResponseEntity<ReviewResponse> create(@CurrentUserId Long userId, @Valid @RequestBody ReviewRequest request) {
 		ReviewResponse created = reviewService.create(userId, request);
 		URI location = ServletUriComponentsBuilder
 				.fromCurrentRequest()
@@ -53,13 +61,16 @@ public class ReviewController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<ReviewResponse> updateReview(
-			@PathVariable Long userId, @PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
+	@Operation(summary = "USER: update a review")
+	public ResponseEntity<ReviewResponse> update(
+			@CurrentUserId Long userId, @PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
 		return ResponseEntity.ok(reviewService.update(userId, id, request));
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteReview(@PathVariable Long userId, @PathVariable Long id) {
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Operation(summary = "USER: delete a review")
+	public ResponseEntity<Void> delete(@CurrentUserId Long userId, @PathVariable Long id) {
 		reviewService.delete(userId, id);
 		return ResponseEntity.noContent().build();
 	}
