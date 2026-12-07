@@ -26,6 +26,7 @@ import vives.be.Eindproject.java.backend.service.ReviewService;
 
 @RestController
 @RequestMapping("/api/sets")
+@SecurityRequirements
 public class LegoSetController {
 
 	private final LegoSetService legoSetService;
@@ -37,7 +38,6 @@ public class LegoSetController {
 	}
 
 	@GetMapping
-	@SecurityRequirements
 	@Operation(summary = "Public: all sets from Rebrickable, per page, optionally filtered by a search term")
 	public ResponseEntity<LegoSetPageResponse> getSets(
 			@RequestParam(required = false) @Size(min = 2, max = 100) String search,
@@ -47,14 +47,14 @@ public class LegoSetController {
 	}
 
 	@GetMapping("/{setNumber}")
-	@Operation(summary = "USER, ADMIN: details of one set")
+	@Operation(summary = "Public: details of one set")
 	public ResponseEntity<LegoSetResponse> getSet(
 			@PathVariable @Pattern(regexp = SetNumbers.PATTERN, message = SetNumbers.MESSAGE) String setNumber) {
 		return ResponseEntity.ok(legoSetService.findBySetNumber(setNumber));
 	}
 
 	@GetMapping("/{setNumber}/reviews")
-	@Operation(summary = "USER, ADMIN: all reviews of one set")
+	@Operation(summary = "Public: all reviews of one set")
 	public ResponseEntity<List<ReviewResponse>> getReviews(
 			@PathVariable @Pattern(regexp = SetNumbers.PATTERN, message = SetNumbers.MESSAGE) String setNumber) {
 		return ResponseEntity.ok(reviewService.findAllBySetNumber(setNumber));
