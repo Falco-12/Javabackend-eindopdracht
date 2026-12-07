@@ -127,8 +127,21 @@ class LegoSetControllerTest extends ControllerTestSupport {
 	}
 
 	@Test
-	void setsRequireAToken() throws Exception {
+	void visitorsWithoutTokenCanListSets() throws Exception {
+		when(legoSetService.findAll(null, 1, 20))
+				.thenReturn(new LegoSetPageResponse(List.of(SET), 1, 20, 1, 1));
+
+		mockMvc.perform(get("/api/sets"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.sets[0].setNumber").value("10295-1"));
+	}
+
+	@Test
+	void setDetailsAndReviewsStillRequireAToken() throws Exception {
 		mockMvc.perform(get("/api/sets/10295-1"))
 				.andExpect(status().isUnauthorized());
+		mockMvc.perform(get("/api/sets/10295-1/reviews"))
+				.andExpect(status().isUnauthorized());
+		verifyNoInteractions(legoSetService, reviewService);
 	}
 }

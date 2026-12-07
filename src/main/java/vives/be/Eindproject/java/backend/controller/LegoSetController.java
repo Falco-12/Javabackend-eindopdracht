@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 
 import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
@@ -36,7 +37,8 @@ public class LegoSetController {
 	}
 
 	@GetMapping
-	@Operation(summary = "USER, ADMIN: all sets from Rebrickable, per page, optionally filtered by a search term")
+	@SecurityRequirements
+	@Operation(summary = "Public: all sets from Rebrickable, per page, optionally filtered by a search term")
 	public ResponseEntity<LegoSetPageResponse> getSets(
 			@RequestParam(required = false) @Size(min = 2, max = 100) String search,
 			@RequestParam(defaultValue = "1") @Min(1) int page,
