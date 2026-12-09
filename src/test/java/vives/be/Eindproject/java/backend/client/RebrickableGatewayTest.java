@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 
+import vives.be.Eindproject.java.backend.dto.SetSearchRequest;
 import vives.be.Eindproject.java.backend.exception.ExternalApiException;
 import vives.be.Eindproject.java.backend.exception.UnusableExternalDataException;
 
@@ -94,7 +95,7 @@ class RebrickableGatewayTest {
 						{"count":51,"results":[{"set_num":"10295-1","name":"Porsche 911"}]}
 						""", MediaType.APPLICATION_JSON));
 
-		RebrickableSearchResult result = gateway.listSets(null, 2, 50).orElseThrow();
+		RebrickableSearchResult result = gateway.listSets(search(null), 2, 50).orElseThrow();
 
 		assertThat(result.count()).isEqualTo(51);
 		assertThat(result.results()).extracting(RebrickableSet::setNumber).containsExactly("10295-1");
@@ -108,16 +109,39 @@ class RebrickableGatewayTest {
 						{"count":2,"results":[{"set_num":"10295-1","name":"Porsche 911"},{"set_num":"1-1"}]}
 						""", MediaType.APPLICATION_JSON));
 
-		assertThat(gateway.listSets("porsche", 1, 20).orElseThrow().results())
+		assertThat(gateway.listSets(search("porsche"), 1, 20).orElseThrow().results())
 				.extracting(RebrickableSet::setNumber)
 				.containsExactly("10295-1");
+	}
+
+	@Test
+	void filtersAndSortOrderAreTranslatedForRebrickable() {
+		server.expect(requestTo(LIST_URL + "?theme_id=158&min_year=2000&max_year=2020&min_parts=10&max_parts=500"
+				+ "&ordering=-num_parts&page=1&page_size=20"))
+				.andRespond(withSuccess("""
+						{"count":0,"results":[]}
+						""", MediaType.APPLICATION_JSON));
+
+		gateway.listSets(new SetSearchRequest(null, 158, 2000, 2020, 10, 500, "-parts"), 1, 20);
+
+		server.verify();
+	}
+
+	@Test
+	void themesAreMapped() {
+		server.expect(requestTo("https://rebrickable.test/api/v3/lego/themes/?page_size=1000"))
+				.andRespond(withSuccess("""
+						{"results":[{"id":1,"parent_id":null,"name":"Technic"},{"id":2}]}
+						""", MediaType.APPLICATION_JSON));
+
+		assertThat(gateway.listThemes()).containsExactly(new RebrickableTheme(1, null, "Technic"));
 	}
 
 	@Test
 	void pageThatDoesNotExistGivesAnEmptyResult() {
 		server.expect(requestTo(LIST_URL + "?page=999&page_size=20")).andRespond(withStatus(HttpStatus.NOT_FOUND));
 
-		assertThat(gateway.listSets(null, 999, 20)).isEmpty();
+		assertThat(gateway.listSets(search(null), 999, 20)).isEmpty();
 	}
 
 	@Test
@@ -125,7 +149,7 @@ class RebrickableGatewayTest {
 		server.expect(requestTo(LIST_URL + "?page=1&page_size=20"))
 				.andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
-		assertThatThrownBy(() -> gateway.listSets(null, 1, 20)).isInstanceOf(UnusableExternalDataException.class);
+		assertThatThrownBy(() -> gateway.listSets(search(null), 1, 20)).isInstanceOf(UnusableExternalDataException.class);
 	}
 
 	@Test
@@ -133,6 +157,10 @@ class RebrickableGatewayTest {
 		server.expect(requestTo(LIST_URL + "?page=1&page_size=20"))
 				.andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
 
-		assertThatThrownBy(() -> gateway.listSets(null, 1, 20)).isInstanceOf(ExternalApiException.class);
+		assertThatThrownBy(() -> gateway.listSets(search(null), 1, 20)).isInstanceOf(ExternalApiException.class);
+	}
+
+	private static SetSearchRequest search(String term) {
+		return new SetSearchRequest(term, null, null, null, null, null, null);
 	}
 }

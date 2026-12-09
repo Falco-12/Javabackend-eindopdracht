@@ -80,6 +80,7 @@ Kies een profiel met de variabele `SPRING_PROFILES_ACTIVE` (`dev` of `prod`).
 | `DB_URL` | prod | JDBC-URL, of gebruik `DB_HOST`, `DB_PORT` en `DB_NAME` |
 | `DB_USERNAME`, `DB_PASSWORD` | prod | Databasegegevens |
 | `JWT_EXPIRATION` | optioneel | Geldigheid van het token, standaard `PT2H` |
+| `CORS_ALLOWED_ORIGINS` | optioneel | Adressen van de webapp die de API mogen aanroepen, standaard `http://localhost:8081` |
 
 De basis-URL en de timeouts van Rebrickable (3 s connect, 5 s read) staan in
 `src/main/resources/application.properties`.
@@ -104,7 +105,8 @@ De basis-URL en de timeouts van Rebrickable (3 s connect, 5 s read) staan in
 | `GET/POST /api/collections/{id}/items`, `GET/PUT/DELETE .../items/{itemId}` | USER | Sets in een collectie |
 | `GET/POST /api/reviews`, `GET/PUT/DELETE /api/reviews/{id}` | USER | Eigen reviews |
 | `GET/POST /api/wishlist`, `GET/PUT/DELETE /api/wishlist/{id}` | USER | Eigen verlanglijst |
-| `GET /api/sets?search=&page=&size=` | iedereen | Alle sets van Rebrickable, per pagina |
+| `GET /api/sets?search=&page=&size=` (+ filters) | iedereen | Alle sets van Rebrickable, per pagina |
+| `GET /api/themes` | iedereen | Alle thema's, om sets op te filteren |
 | `GET /api/sets/{setNumber}` | iedereen | Details van een set, bv. `10295-1` |
 | `GET /api/sets/{setNumber}/reviews` | iedereen | Alle reviews van een set |
 
@@ -115,6 +117,15 @@ bestaan niet uitlekt.
 
 `GET /api/sets?page=1&size=20` geeft alle sets van Rebrickable per pagina. `page` begint bij 1, `size` is
 maximaal 100 en `search` (minstens 2 tekens) is optioneel. Een pagina voorbij de laatste geeft `404`.
+
+Filteren en sorteren kan met deze optionele parameters:
+
+| Parameter | Betekenis |
+|---|---|
+| `themeId` | Id uit `GET /api/themes`. Subthema's tellen niet mee, die hebben een eigen id |
+| `minYear`, `maxYear` | Jaar van uitgave, tussen 1949 en 2100 |
+| `minParts`, `maxParts` | Aantal stukjes |
+| `sort` | `name`, `year` of `parts`, met `-` ervoor voor aflopend |
 
 ```json
 {

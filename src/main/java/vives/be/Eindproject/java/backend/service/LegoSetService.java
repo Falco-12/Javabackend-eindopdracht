@@ -11,6 +11,7 @@ import vives.be.Eindproject.java.backend.client.RebrickableSearchResult;
 import vives.be.Eindproject.java.backend.client.RebrickableSet;
 import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
+import vives.be.Eindproject.java.backend.dto.SetSearchRequest;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
 import vives.be.Eindproject.java.backend.exception.UnusableExternalDataException;
 import vives.be.Eindproject.java.backend.model.LegoSet;
@@ -51,8 +52,8 @@ public class LegoSetService {
 
 	/** Only calls Rebrickable, so no database transaction is opened. */
 	@Transactional(propagation = Propagation.NOT_SUPPORTED)
-	public LegoSetPageResponse findAll(String search, int page, int size) {
-		RebrickableSearchResult result = rebrickable.listSets(search, page, size)
+	public LegoSetPageResponse findAll(SetSearchRequest filter, int page, int size) {
+		RebrickableSearchResult result = rebrickable.listSets(filter, page, size)
 				.orElseThrow(() -> new ResourceNotFoundException("Page", page));
 		List<LegoSetResponse> sets = result.results().stream().map(LegoSetService::toResponse).toList();
 		int totalPages = Math.ceilDiv(result.count(), size);

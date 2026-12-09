@@ -25,8 +25,10 @@ import vives.be.Eindproject.java.backend.repository.UserRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -152,6 +154,20 @@ class SecurityIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
 				.andExpect(jsonPath("$.paths['/api/collections'].post.responses['201']").exists());
+	}
+
+	@Test
+	void onlyTheWebAppOriginMayCallTheApiFromABrowser() throws Exception {
+		mockMvc.perform(options("/api/users/me")
+				.header("Origin", "http://localhost:8081")
+				.header("Access-Control-Request-Method", "GET")
+				.header("Access-Control-Request-Headers", "Authorization"))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:8081"));
+		mockMvc.perform(options("/api/users/me")
+				.header("Origin", "http://evil.example.com")
+				.header("Access-Control-Request-Method", "GET"))
+				.andExpect(status().isForbidden());
 	}
 
 	private String login(String username, String password) throws Exception {

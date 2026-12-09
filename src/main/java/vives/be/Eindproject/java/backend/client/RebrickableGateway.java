@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
+import vives.be.Eindproject.java.backend.dto.SetSearchRequest;
 import vives.be.Eindproject.java.backend.exception.ExternalApiException;
 import vives.be.Eindproject.java.backend.exception.UnusableExternalDataException;
 
@@ -36,11 +37,13 @@ public class RebrickableGateway {
 		return Optional.of(set);
 	}
 
-	/** All sets, or only those matching the search term. Empty when the page does not exist. */
-	public Optional<RebrickableSearchResult> listSets(String search, int page, int size) {
+	/** All sets that match the filters. Empty when the page does not exist. */
+	public Optional<RebrickableSearchResult> listSets(SetSearchRequest filter, int page, int size) {
 		RebrickableSearchResult result;
 		try {
-			result = client.listSets(search, page, size);
+			String ordering = filter.sort() == null ? null : filter.sort().replace("parts", "num_parts");
+			result = client.listSets(filter.search(), filter.themeId(), filter.minYear(), filter.maxYear(),
+					filter.minParts(), filter.maxParts(), ordering, page, size);
 		} catch (HttpClientErrorException.NotFound exception) {
 			return Optional.empty();
 		} catch (RestClientException exception) {
@@ -51,6 +54,20 @@ public class RebrickableGateway {
 		}
 		List<RebrickableSet> usable = result.results().stream().filter(RebrickableSet::isUsable).toList();
 		return Optional.of(new RebrickableSearchResult(result.count(), usable));
+	}
+
+	public List<RebrickableTheme> listThemes() {
+		RebrickableThemeList themes;
+		try {
+			// Rebrickable has about 500 themes, so one page holds them all.
+			themes = client.listThemes(1000);
+		} catch (RestClientException exception) {
+			throw unavailable(exception);
+		}
+		if (themes == null || themes.results() == null) {
+			throw new UnusableExternalDataException("Rebrickable returned an incomplete list of themes");
+		}
+		return themes.results().stream().filter(RebrickableTheme::isUsable).toList();
 	}
 
 	private static ExternalApiException unavailable(RestClientException cause) {

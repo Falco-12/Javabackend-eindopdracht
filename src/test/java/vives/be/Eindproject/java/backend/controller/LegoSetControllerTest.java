@@ -9,6 +9,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
+import vives.be.Eindproject.java.backend.dto.SetSearchRequest;
 import vives.be.Eindproject.java.backend.exception.ExternalApiException;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
 import vives.be.Eindproject.java.backend.service.LegoSetService;
@@ -32,6 +33,9 @@ class LegoSetControllerTest extends ControllerTestSupport {
 
 	private static final LegoSetResponse SET = new LegoSetResponse("10295-1", "Porsche 911", 2021, 1458, null);
 
+	private static final SetSearchRequest NO_FILTERS =
+			new SetSearchRequest(null, null, null, null, null, null, null);
+
 	@MockitoBean
 	private LegoSetService legoSetService;
 
@@ -40,7 +44,7 @@ class LegoSetControllerTest extends ControllerTestSupport {
 
 	@Test
 	void allSetsAreListedWithDefaultPaging() throws Exception {
-		when(legoSetService.findAll(null, 1, 20))
+		when(legoSetService.findAll(NO_FILTERS, 1, 20))
 				.thenReturn(new LegoSetPageResponse(List.of(SET), 1, 20, 45, 3));
 
 		mockMvc.perform(get("/api/sets").with(asUser()))
@@ -52,12 +56,36 @@ class LegoSetControllerTest extends ControllerTestSupport {
 
 	@Test
 	void searchAndPagingParametersArePassedOn() throws Exception {
-		when(legoSetService.findAll("porsche", 2, 50))
+		when(legoSetService.findAll(new SetSearchRequest("porsche", null, null, null, null, null, null), 2, 50))
 				.thenReturn(new LegoSetPageResponse(List.of(SET), 2, 50, 51, 2));
 
 		mockMvc.perform(get("/api/sets?search=porsche&page=2&size=50").with(asUser()))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.page").value(2));
+	}
+
+	@Test
+	void filtersAndSortOrderArePassedOn() throws Exception {
+		SetSearchRequest filters = new SetSearchRequest(null, 158, 2000, 2020, 10, 500, "-year");
+		when(legoSetService.findAll(filters, 1, 20))
+				.thenReturn(new LegoSetPageResponse(List.of(SET), 1, 20, 1, 1));
+
+		mockMvc.perform(get("/api/sets?themeId=158&minYear=2000&maxYear=2020&minParts=10&maxParts=500&sort=-year"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.sets[0].setNumber").value("10295-1"));
+	}
+
+	@Test
+	void invalidFiltersAreRejected() throws Exception {
+		mockMvc.perform(get("/api/sets?minYear=1900&sort=price&minParts=-1"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.minYear").exists())
+				.andExpect(jsonPath("$.errors.minParts").exists())
+				.andExpect(jsonPath("$.errors.sort").exists());
+		mockMvc.perform(get("/api/sets?minYear=2020&maxYear=2000"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.yearRangeValid").exists());
+		verifyNoInteractions(legoSetService);
 	}
 
 	@Test
@@ -79,7 +107,7 @@ class LegoSetControllerTest extends ControllerTestSupport {
 
 	@Test
 	void pageBeyondTheLastOneGivesNotFound() throws Exception {
-		when(legoSetService.findAll(null, 999, 20)).thenThrow(new ResourceNotFoundException("Page", 999));
+		when(legoSetService.findAll(NO_FILTERS, 999, 20)).thenThrow(new ResourceNotFoundException("Page", 999));
 
 		mockMvc.perform(get("/api/sets?page=999").with(asUser()))
 				.andExpect(status().isNotFound());
@@ -87,7 +115,7 @@ class LegoSetControllerTest extends ControllerTestSupport {
 
 	@Test
 	void failureOfRebrickableGivesBadGateway() throws Exception {
-		when(legoSetService.findAll(null, 1, 20)).thenThrow(new ExternalApiException("down", null));
+		when(legoSetService.findAll(NO_FILTERS, 1, 20)).thenThrow(new ExternalApiException("down", null));
 
 		mockMvc.perform(get("/api/sets").with(asUser()))
 				.andExpect(status().isBadGateway());
@@ -128,7 +156,7 @@ class LegoSetControllerTest extends ControllerTestSupport {
 
 	@Test
 	void visitorsWithoutTokenCanListSets() throws Exception {
-		when(legoSetService.findAll(null, 1, 20))
+		when(legoSetService.findAll(NO_FILTERS, 1, 20))
 				.thenReturn(new LegoSetPageResponse(List.of(SET), 1, 20, 1, 1));
 
 		mockMvc.perform(get("/api/sets"))
