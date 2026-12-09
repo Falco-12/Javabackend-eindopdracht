@@ -1,0 +1,40 @@
+# Render Blueprint: creates the web service and its PostgreSQL database.
+databases:
+  - name: lego-db
+    plan: free
+    databaseName: lego
+    user: lego
+
+services:
+  - type: web
+    name: lego-backend
+    runtime: docker
+    plan: free
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: lego-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: lego-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: lego-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: lego-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: lego-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      # Render asks for this value when the blueprint is created.
+      - key: REBRICKABLE_API_KEY
+        sync: false
