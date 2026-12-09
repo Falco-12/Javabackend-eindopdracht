@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import vives.be.Eindproject.java.backend.dto.CollectionRequest;
 import vives.be.Eindproject.java.backend.dto.CollectionResponse;
+import vives.be.Eindproject.java.backend.exception.ConflictException;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
 import vives.be.Eindproject.java.backend.service.CollectionService;
 
@@ -30,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CollectionControllerTest extends ControllerTestSupport {
 
 	private static final CollectionResponse STAR_WARS =
-			new CollectionResponse(1L, "Star Wars", "Space", LocalDateTime.of(2026, 1, 1, 12, 0));
+			new CollectionResponse(1L, "Star Wars", "Space", false, LocalDateTime.of(2026, 1, 1, 12, 0));
 
 	@MockitoBean
 	private CollectionService collectionService;
@@ -130,6 +131,15 @@ class CollectionControllerTest extends ControllerTestSupport {
 						"""))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.name").value("Star Wars"));
+	}
+
+	@Test
+	void deletingTheMainCollectionGivesConflict() throws Exception {
+		doThrow(new ConflictException("The main collection cannot be deleted"))
+				.when(collectionService).delete(USER_ID, 1L);
+
+		mockMvc.perform(delete("/api/collections/1").with(asUser()))
+				.andExpect(status().isConflict());
 	}
 
 	@Test

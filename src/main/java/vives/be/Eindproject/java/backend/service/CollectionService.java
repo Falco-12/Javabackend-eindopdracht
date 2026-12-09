@@ -1,5 +1,6 @@
 package vives.be.Eindproject.java.backend.service;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -7,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import vives.be.Eindproject.java.backend.dto.CollectionRequest;
 import vives.be.Eindproject.java.backend.dto.CollectionResponse;
+import vives.be.Eindproject.java.backend.exception.ConflictException;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
 import vives.be.Eindproject.java.backend.model.Collection;
 import vives.be.Eindproject.java.backend.repository.CollectionRepository;
@@ -30,7 +32,11 @@ public class CollectionService {
 				? collectionRepository.findAllByOwnerIdOrderByCreatedAtDesc(userId)
 				: collectionRepository.findAllByOwnerIdAndNameContainingIgnoreCaseOrderByCreatedAtDesc(
 						userId, name.trim());
-		return collections.stream().map(CollectionService::toResponse).toList();
+		// The sort is stable, so the main collection comes first and the rest stay newest first.
+		return collections.stream()
+				.sorted(Comparator.comparing(Collection::isMain).reversed())
+				.map(CollectionService::toResponse)
+				.toList();
 	}
 
 	@Transactional(readOnly = true)
@@ -51,9 +57,20 @@ public class CollectionService {
 		return toResponse(collection);
 	}
 
-	/** The items are removed together with the collection. */
+	/** Gives the user their main collection when they do not have one yet. */
+	public void ensureMainCollection(Long userId) {
+		if (!collectionRepository.existsByOwnerIdAndMainTrue(userId)) {
+			collectionRepository.save(Collection.main(userRepository.getReferenceById(userId)));
+		}
+	}
+
+	/** The items are removed together with the collection. The main collection stays. */
 	public void delete(Long userId, Long id) {
-		collectionRepository.delete(findOwned(userId, id));
+		Collection collection = findOwned(userId, id);
+		if (collection.isMain()) {
+			throw new ConflictException("The main collection cannot be deleted");
+		}
+		collectionRepository.delete(collection);
 	}
 
 	/** Someone else's collection is reported as not found, so its existence is not revealed. */
@@ -67,6 +84,7 @@ public class CollectionService {
 				collection.getId(),
 				collection.getName(),
 				collection.getDescription(),
+				collection.isMain(),
 				collection.getCreatedAt());
 	}
 }

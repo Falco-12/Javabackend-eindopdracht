@@ -13,5 +13,7 @@ public interface CollectionRepository extends JpaRepository<Collection, Long> {
 
 	List<Collection> findAllByOwnerIdAndNameContainingIgnoreCaseOrderByCreatedAtDesc(Long ownerId, String name);
 
+	boolean existsByOwnerIdAndMainTrue(Long ownerId);
+
 	Optional<Collection> findByIdAndOwnerId(Long id, Long ownerId);
 }

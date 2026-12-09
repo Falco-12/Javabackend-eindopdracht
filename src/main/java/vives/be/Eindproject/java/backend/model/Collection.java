@@ -38,6 +38,9 @@ public class Collection {
 	@OneToMany(mappedBy = "collection", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<CollectionItem> items = new ArrayList<>();
 
+	@Column(nullable = false, columnDefinition = "boolean default false")
+	private boolean main;
+
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 
@@ -48,6 +51,13 @@ public class Collection {
 		this.name = name;
 		this.description = description;
 		this.owner = owner;
+	}
+
+	/** The collection every user starts with. It cannot be deleted. */
+	public static Collection main(User owner) {
+		Collection collection = new Collection("Main collection", null, owner);
+		collection.main = true;
+		return collection;
 	}
 
 	@PrePersist
@@ -80,6 +90,10 @@ public class Collection {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public boolean isMain() {
+		return main;
 	}
 
 	public User getOwner() {

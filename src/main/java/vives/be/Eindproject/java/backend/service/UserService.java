@@ -10,6 +10,7 @@ import vives.be.Eindproject.java.backend.dto.RegisterRequest;
 import vives.be.Eindproject.java.backend.dto.UserResponse;
 import vives.be.Eindproject.java.backend.exception.ConflictException;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
+import vives.be.Eindproject.java.backend.model.Collection;
 import vives.be.Eindproject.java.backend.model.Role;
 import vives.be.Eindproject.java.backend.model.User;
 import vives.be.Eindproject.java.backend.repository.CollectionRepository;
@@ -47,7 +48,9 @@ public class UserService {
 			throw new ConflictException("A user with that email already exists");
 		}
 		User user = new User(username, email, passwordEncoder.encode(request.password()), Role.USER);
-		return toResponse(userRepository.save(user));
+		User saved = userRepository.save(user);
+		collectionRepository.save(Collection.main(saved));
+		return toResponse(saved);
 	}
 
 	@Transactional(readOnly = true)

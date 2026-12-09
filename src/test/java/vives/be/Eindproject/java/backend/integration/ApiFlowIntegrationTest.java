@@ -58,6 +58,20 @@ class ApiFlowIntegrationTest {
 	}
 
 	@Test
+	void everyNewUserStartsWithAMainCollectionThatCannotBeDeleted() throws Exception {
+		String user = registerAndLogin("starter");
+
+		send(user, get("/api/collections"), null).andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].main").value(true));
+		int mainId = JsonPath.read(send(user, get("/api/collections"), null)
+				.andReturn().getResponse().getContentAsString(), "$[0].id");
+
+		send(user, delete("/api/collections/" + mainId), null).andExpect(status().isConflict());
+		send(user, get("/api/collections/" + mainId), null).andExpect(status().isOk());
+	}
+
+	@Test
 	void collectionItemsReviewsAndWishlistWorkEndToEnd() throws Exception {
 		String owner = registerAndLogin("owner");
 		String other = registerAndLogin("other");
