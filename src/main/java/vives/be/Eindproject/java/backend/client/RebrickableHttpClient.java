@@ -23,6 +23,9 @@ public interface RebrickableHttpClient {
 			@RequestParam("page") int page,
 			@RequestParam("page_size") int pageSize);
 
+	@GetExchange("/lego/sets/{setNumber}/parts/")
+	RebrickablePartList listParts(@PathVariable String setNumber, @RequestParam("page_size") int pageSize);
+
 	@GetExchange("/lego/themes/")
 	RebrickableThemeList listThemes(@RequestParam("page_size") int pageSize);
 }

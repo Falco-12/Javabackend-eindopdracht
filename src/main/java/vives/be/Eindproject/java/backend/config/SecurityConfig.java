@@ -68,7 +68,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
 						.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 						// Visitors may browse the catalogue before they have an account.
-						.requestMatchers(HttpMethod.GET, "/api/sets", "/api/sets/*", "/api/sets/*/reviews", "/api/themes").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/sets", "/api/sets/*", "/api/sets/*/reviews", "/api/sets/*/parts", "/api/themes").permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.DELETE, "/api/users/*").hasRole("ADMIN")

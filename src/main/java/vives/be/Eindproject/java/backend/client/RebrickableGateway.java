@@ -56,6 +56,26 @@ public class RebrickableGateway {
 		return Optional.of(new RebrickableSearchResult(result.count(), usable));
 	}
 
+	/** The parts of a set without the spares. Empty when Rebrickable does not know the set. */
+	public Optional<List<RebrickableSetPart>> listParts(String setNumber) {
+		RebrickablePartList parts;
+		try {
+			// One page of 1000 holds every part and colour of even the biggest sets.
+			parts = client.listParts(setNumber, 1000);
+		} catch (HttpClientErrorException.NotFound exception) {
+			return Optional.empty();
+		} catch (RestClientException exception) {
+			throw unavailable(exception);
+		}
+		if (parts == null || parts.results() == null) {
+			throw new UnusableExternalDataException("Rebrickable returned an incomplete list of parts for set " + setNumber);
+		}
+		return Optional.of(parts.results().stream()
+				.filter(RebrickableSetPart::isUsable)
+				.filter(part -> !part.isSpare())
+				.toList());
+	}
+
 	public List<RebrickableTheme> listThemes() {
 		RebrickableThemeList themes;
 		try {

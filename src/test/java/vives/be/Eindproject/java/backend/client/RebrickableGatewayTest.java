@@ -138,6 +138,49 @@ class RebrickableGatewayTest {
 	}
 
 	@Test
+	void partsAreMappedAndSparesAreDropped() {
+		server.expect(requestTo("https://rebrickable.test/api/v3/lego/sets/10295-1/parts/?page_size=1000"))
+				.andRespond(withSuccess("""
+						{"results":[
+						 {"part":{"part_num":"3001","name":"Brick 2 x 4","part_img_url":"https://img.test/3001.jpg"},
+						  "color":{"id":4,"name":"Red","rgb":"C91A09"},"quantity":6,"is_spare":false},
+						 {"part":{"part_num":"3002","name":"Brick 2 x 3","part_img_url":null},
+						  "color":{"id":4,"name":"Red","rgb":"C91A09"},"quantity":1,"is_spare":true},
+						 {"part":{"part_num":"3003"},"quantity":2}
+						]}
+						""", MediaType.APPLICATION_JSON));
+
+		assertThat(gateway.listParts("10295-1")).hasValueSatisfying(parts -> assertThat(parts).containsExactly(
+				new RebrickableSetPart(
+						new RebrickablePart("3001", "Brick 2 x 4", "https://img.test/3001.jpg"),
+						new RebrickableColor(4, "Red", "C91A09"), 6, false)));
+	}
+
+	@Test
+	void partsOfAnUnknownSetGiveAnEmptyResult() {
+		server.expect(requestTo("https://rebrickable.test/api/v3/lego/sets/10295-1/parts/?page_size=1000"))
+				.andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+		assertThat(gateway.listParts("10295-1")).isEmpty();
+	}
+
+	@Test
+	void partsFailureBecomesAnExternalApiException() {
+		server.expect(requestTo("https://rebrickable.test/api/v3/lego/sets/10295-1/parts/?page_size=1000"))
+				.andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+
+		assertThatThrownBy(() -> gateway.listParts("10295-1")).isInstanceOf(ExternalApiException.class);
+	}
+
+	@Test
+	void partsWithoutResultsAreUnusable() {
+		server.expect(requestTo("https://rebrickable.test/api/v3/lego/sets/10295-1/parts/?page_size=1000"))
+				.andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+		assertThatThrownBy(() -> gateway.listParts("10295-1")).isInstanceOf(UnusableExternalDataException.class);
+	}
+
+	@Test
 	void pageThatDoesNotExistGivesAnEmptyResult() {
 		server.expect(requestTo(LIST_URL + "?page=999&page_size=20")).andRespond(withStatus(HttpStatus.NOT_FOUND));
 

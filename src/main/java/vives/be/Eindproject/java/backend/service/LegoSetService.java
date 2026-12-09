@@ -1,5 +1,6 @@
 package vives.be.Eindproject.java.backend.service;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import vives.be.Eindproject.java.backend.client.RebrickableSearchResult;
 import vives.be.Eindproject.java.backend.client.RebrickableSet;
 import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
+import vives.be.Eindproject.java.backend.dto.PartResponse;
 import vives.be.Eindproject.java.backend.dto.SetSearchRequest;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
 import vives.be.Eindproject.java.backend.exception.UnusableExternalDataException;
@@ -58,6 +60,20 @@ public class LegoSetService {
 		List<LegoSetResponse> sets = result.results().stream().map(LegoSetService::toResponse).toList();
 		int totalPages = Math.ceilDiv(result.count(), size);
 		return new LegoSetPageResponse(sets, page, size, result.count(), totalPages);
+	}
+
+	/** Only calls Rebrickable, so no database transaction is opened. */
+	@Transactional(propagation = Propagation.NOT_SUPPORTED)
+	public List<PartResponse> findParts(String setNumber) {
+		return rebrickable.listParts(setNumber)
+				.orElseThrow(() -> new ResourceNotFoundException("Set", setNumber))
+				.stream()
+				.map(item -> new PartResponse(
+						item.part().partNum(), item.part().name(), item.part().imageUrl(),
+						item.color().name(), item.color().rgb(), item.quantity()))
+				.sorted(Comparator.comparing(PartResponse::colorName, String.CASE_INSENSITIVE_ORDER)
+						.thenComparing(PartResponse::name, String.CASE_INSENSITIVE_ORDER))
+				.toList();
 	}
 
 	private static LegoSetResponse toResponse(RebrickableSet set) {

@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 
 import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
+import vives.be.Eindproject.java.backend.dto.PartResponse;
 import vives.be.Eindproject.java.backend.dto.ReviewResponse;
 import vives.be.Eindproject.java.backend.dto.SetNumbers;
 import vives.be.Eindproject.java.backend.dto.SetSearchRequest;
@@ -52,6 +53,13 @@ public class LegoSetController {
 	public ResponseEntity<LegoSetResponse> getSet(
 			@PathVariable @Pattern(regexp = SetNumbers.PATTERN, message = SetNumbers.MESSAGE) String setNumber) {
 		return ResponseEntity.ok(legoSetService.findBySetNumber(setNumber));
+	}
+
+	@GetMapping("/{setNumber}/parts")
+	@Operation(summary = "Public: the parts of one set")
+	public ResponseEntity<List<PartResponse>> getParts(
+			@PathVariable @Pattern(regexp = SetNumbers.PATTERN, message = SetNumbers.MESSAGE) String setNumber) {
+		return ResponseEntity.ok(legoSetService.findParts(setNumber));
 	}
 
 	@GetMapping("/{setNumber}/reviews")

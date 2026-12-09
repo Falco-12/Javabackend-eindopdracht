@@ -9,6 +9,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import vives.be.Eindproject.java.backend.dto.LegoSetPageResponse;
 import vives.be.Eindproject.java.backend.dto.LegoSetResponse;
+import vives.be.Eindproject.java.backend.dto.PartResponse;
 import vives.be.Eindproject.java.backend.dto.SetSearchRequest;
 import vives.be.Eindproject.java.backend.exception.ExternalApiException;
 import vives.be.Eindproject.java.backend.exception.ResourceNotFoundException;
@@ -41,6 +42,30 @@ class LegoSetControllerTest extends ControllerTestSupport {
 
 	@MockitoBean
 	private ReviewService reviewService;
+
+	@Test
+	void partsOfASetArePublic() throws Exception {
+		when(legoSetService.findParts("10295-1")).thenReturn(List.of(
+				new PartResponse("3001", "Brick 2 x 4", null, "Red", "C91A09", 6)));
+
+		mockMvc.perform(get("/api/sets/10295-1/parts"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].name").value("Brick 2 x 4"))
+				.andExpect(jsonPath("$[0].quantity").value(6));
+	}
+
+	@Test
+	void partsOfAnUnknownSetGiveNotFound() throws Exception {
+		when(legoSetService.findParts("404-1")).thenThrow(new ResourceNotFoundException("Set", "404-1"));
+
+		mockMvc.perform(get("/api/sets/404-1/parts")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void partsWithAnInvalidSetNumberAreRejected() throws Exception {
+		mockMvc.perform(get("/api/sets/-bad/parts")).andExpect(status().isBadRequest());
+		verifyNoInteractions(legoSetService);
+	}
 
 	@Test
 	void allSetsAreListedWithDefaultPaging() throws Exception {
