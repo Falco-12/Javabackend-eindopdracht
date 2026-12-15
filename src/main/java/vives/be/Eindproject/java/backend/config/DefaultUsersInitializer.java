@@ -37,8 +37,9 @@ public class DefaultUsersInitializer implements ApplicationRunner {
 	public void run(ApplicationArguments args) {
 		createIfMissing(properties.admin(), Role.ADMIN);
 		createIfMissing(properties.user(), Role.USER);
-		// Accounts that existed before the main collection get theirs now.
-		userRepository.findAllByRole(Role.USER).forEach(user -> {
+		// Accounts that existed before the main collection get theirs now,
+		// admins included, since they have collections too.
+		userRepository.findAll().forEach(user -> {
 			if (!collectionRepository.existsByOwnerIdAndMainTrue(user.getId())) {
 				collectionRepository.save(Collection.main(user));
 			}

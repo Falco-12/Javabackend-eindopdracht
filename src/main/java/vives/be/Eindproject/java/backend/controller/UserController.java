@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,6 +38,12 @@ public class UserController {
 	@Operation(summary = "ADMIN: list all users")
 	public ResponseEntity<List<UserResponse>> getUsers() {
 		return ResponseEntity.ok(userService.findAll());
+	}
+
+	@PutMapping("/{id}/admin")
+	@Operation(summary = "ADMIN: give a user the ADMIN role")
+	public ResponseEntity<UserResponse> makeAdmin(@PathVariable Long id) {
+		return ResponseEntity.ok(userService.promote(id));
 	}
 
 	@DeleteMapping("/{id}")

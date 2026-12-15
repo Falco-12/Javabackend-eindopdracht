@@ -72,6 +72,31 @@ class ApiFlowIntegrationTest {
 	}
 
 	@Test
+	void theAdminHasAMainCollectionToo() throws Exception {
+		String admin = login("admin", "Admin123!");
+
+		send(admin, get("/api/collections"), null).andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].main").value(true));
+	}
+
+	@Test
+	void anAdminCanPromoteAUserWhoThenLogsInAsAdmin() throws Exception {
+		String user = registerAndLogin("promotee");
+		String admin = login("admin", "Admin123!");
+		String userId = String.valueOf(JsonPath.<Integer>read(send(user, get("/api/users/me"), null)
+				.andReturn().getResponse().getContentAsString(), "$.id"));
+
+		send(user, put("/api/users/" + userId + "/admin"), null).andExpect(status().isForbidden());
+		send(admin, put("/api/users/" + userId + "/admin"), null).andExpect(status().isOk())
+				.andExpect(jsonPath("$.role").value("ADMIN"));
+		send(admin, put("/api/users/" + userId + "/admin"), null).andExpect(status().isConflict());
+
+		// The role is in the token, so the new admin has to log in again.
+		send(login("promotee", "correct-horse"), get("/api/users"), null).andExpect(status().isOk());
+	}
+
+	@Test
 	void collectionItemsReviewsAndWishlistWorkEndToEnd() throws Exception {
 		String owner = registerAndLogin("owner");
 		String other = registerAndLogin("other");

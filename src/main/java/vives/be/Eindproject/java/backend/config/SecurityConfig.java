@@ -72,7 +72,12 @@ public class SecurityConfig {
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.DELETE, "/api/users/*").hasRole("ADMIN")
-						.requestMatchers("/api/collections/**", "/api/reviews/**", "/api/wishlist/**").hasRole("USER")
+						.requestMatchers(HttpMethod.PUT, "/api/users/*/admin").hasRole("ADMIN")
+						// Admins keep their own collections too.
+						.requestMatchers("/api/collections/**").hasAnyRole("USER", "ADMIN")
+						// Admins keep their own wishlist too.
+						.requestMatchers("/api/wishlist/**").hasAnyRole("USER", "ADMIN")
+						.requestMatchers("/api/reviews/**").hasRole("USER")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(server -> server
 						.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))

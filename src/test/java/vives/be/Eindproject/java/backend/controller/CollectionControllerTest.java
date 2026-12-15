@@ -164,9 +164,11 @@ class CollectionControllerTest extends ControllerTestSupport {
 	}
 
 	@Test
-	void adminMayNotUseCollections() throws Exception {
+	void adminHasCollectionsToo() throws Exception {
+		when(collectionService.findAll(USER_ID, null)).thenReturn(List.of(STAR_WARS));
+
 		mockMvc.perform(get("/api/collections").with(asAdmin()))
-				.andExpect(status().isForbidden());
-		verifyNoInteractions(collectionService);
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].name").value("Star Wars"));
 	}
 }

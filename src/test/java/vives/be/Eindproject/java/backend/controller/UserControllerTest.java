@@ -87,6 +87,39 @@ class UserControllerTest extends ControllerTestSupport {
 	}
 
 	@Test
+	void adminCanMakeAnotherUserAdmin() throws Exception {
+		when(userService.promote(12L))
+				.thenReturn(new UserResponse(12L, "mia", "mia@example.com", Role.ADMIN));
+
+		mockMvc.perform(put("/api/users/12/admin").with(asAdmin()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.role").value("ADMIN"));
+	}
+
+	@Test
+	void userMayNotMakeAnAdmin() throws Exception {
+		mockMvc.perform(put("/api/users/12/admin").with(asUser()))
+				.andExpect(status().isForbidden());
+		verifyNoInteractions(userService);
+	}
+
+	@Test
+	void makingAnUnknownUserAdminGivesNotFound() throws Exception {
+		when(userService.promote(99L)).thenThrow(new ResourceNotFoundException("User", 99L));
+
+		mockMvc.perform(put("/api/users/99/admin").with(asAdmin()))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void makingAnAdminAdminAgainGivesConflict() throws Exception {
+		when(userService.promote(12L)).thenThrow(new ConflictException("already admin"));
+
+		mockMvc.perform(put("/api/users/12/admin").with(asAdmin()))
+				.andExpect(status().isConflict());
+	}
+
+	@Test
 	void adminCanDeleteAnyReview() throws Exception {
 		mockMvc.perform(delete("/api/admin/reviews/5").with(asAdmin()))
 				.andExpect(status().isNoContent());

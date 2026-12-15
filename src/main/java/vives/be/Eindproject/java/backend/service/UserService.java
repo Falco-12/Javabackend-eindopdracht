@@ -74,6 +74,15 @@ public class UserService {
 		userRepository.delete(user);
 	}
 
+	public UserResponse promote(Long id) {
+		User user = find(id);
+		if (user.getRole() == Role.ADMIN) {
+			throw new ConflictException("That user is already an admin");
+		}
+		user.setRole(Role.ADMIN);
+		return toResponse(user);
+	}
+
 	private User find(Long id) {
 		return userRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("User", id));

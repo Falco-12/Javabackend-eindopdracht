@@ -104,7 +104,7 @@ De basis-URL en de timeouts van Rebrickable (3 s connect, 5 s read) staan in
 | `POST /api/collections`, `GET/PUT/DELETE /api/collections/{id}` | USER | Collectie beheren |
 | `GET/POST /api/collections/{id}/items`, `GET/PUT/DELETE .../items/{itemId}` | USER | Sets in een collectie |
 | `GET/POST /api/reviews`, `GET/PUT/DELETE /api/reviews/{id}` | USER | Eigen reviews |
-| `GET/POST /api/wishlist`, `GET/PUT/DELETE /api/wishlist/{id}` | USER | Eigen verlanglijst |
+| `GET/POST /api/wishlist`, `GET/PUT/DELETE /api/wishlist/{id}` | USER, ADMIN | Eigen verlanglijst |
 | `GET /api/sets?search=&page=&size=` (+ filters) | iedereen | Alle sets van Rebrickable, per pagina |
 | `GET /api/themes` | iedereen | Alle thema's, om sets op te filteren |
 | `GET /api/sets/{setNumber}` | iedereen | Details van een set, bv. `10295-1` |

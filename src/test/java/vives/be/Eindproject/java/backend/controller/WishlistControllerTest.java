@@ -116,8 +116,8 @@ class WishlistControllerTest extends ControllerTestSupport {
 	}
 
 	@Test
-	void adminMayNotUseThisEndpoint() throws Exception {
+	void adminMayUseThisEndpointToo() throws Exception {
 		mockMvc.perform(get("/api/wishlist").with(asAdmin()))
-				.andExpect(status().isForbidden());
+				.andExpect(status().isOk());
 	}
 }
