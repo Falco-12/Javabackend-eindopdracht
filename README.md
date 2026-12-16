@@ -44,7 +44,7 @@ Vereist JDK 25. `dev` is het standaardprofiel en gebruikt een H2-database in het
 
 ```powershell
 $env:REBRICKABLE_API_KEY = "jouw-key"
-.\gradlew.bat bootRun
+mvn spring-boot:run
 ```
 
 - Swagger UI: http://localhost:8080/swagger-ui.html
@@ -160,7 +160,7 @@ Alle fouten volgen `ProblemDetail`. Bij validatiefouten staan de velden in `erro
 ## Testen
 
 ```powershell
-.\gradlew.bat test
+mvn test
 ```
 
 De tests hebben geen netwerk, API-key of externe database nodig.
@@ -168,7 +168,7 @@ De tests hebben geen netwerk, API-key of externe database nodig.
 | Soort | Map |
 |---|---|
 | Controllers (`@WebMvcTest`) | `src/test/java/.../controller` |
-| Repository-queries (`@DataJpaTest`) | `.../repository` |
+| Repository-queries (`@DataJpaTest`) | `.../dao` |
 | Rebrickable-client (`@RestClientTest` en timeout) | `.../client` |
 | Security met echte tokens | `.../security` |
 | Volledige flow door alle lagen | `.../integration` |
