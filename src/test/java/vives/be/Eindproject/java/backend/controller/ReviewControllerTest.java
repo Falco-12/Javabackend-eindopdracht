@@ -116,8 +116,8 @@ class ReviewControllerTest extends ControllerTestSupport {
 	}
 
 	@Test
-	void adminMayNotUseThisEndpoint() throws Exception {
+	void adminMayUseThisEndpointToo() throws Exception {
 		mockMvc.perform(get("/api/reviews").with(asAdmin()))
-				.andExpect(status().isForbidden());
+				.andExpect(status().isOk());
 	}
 }

@@ -135,7 +135,7 @@ class SecurityIntegrationTest {
 		mockMvc.perform(get("/api/wishlist").header("Authorization", login("admin", "Admin123!")))
 				.andExpect(status().isOk());
 		mockMvc.perform(get("/api/reviews").header("Authorization", login("admin", "Admin123!")))
-				.andExpect(status().isForbidden());
+				.andExpect(status().isOk());
 	}
 
 	@Test

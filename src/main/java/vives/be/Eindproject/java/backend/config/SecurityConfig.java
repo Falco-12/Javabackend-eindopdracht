@@ -77,7 +77,8 @@ public class SecurityConfig {
 						.requestMatchers("/api/collections/**").hasAnyRole("USER", "ADMIN")
 						// Admins keep their own wishlist too.
 						.requestMatchers("/api/wishlist/**").hasAnyRole("USER", "ADMIN")
-						.requestMatchers("/api/reviews/**").hasRole("USER")
+						// Admins write reviews of their own too.
+						.requestMatchers("/api/reviews/**").hasAnyRole("USER", "ADMIN")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(server -> server
 						.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
