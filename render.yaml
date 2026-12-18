@@ -9,6 +9,8 @@ services:
   - type: web
     name: lego-backend
     runtime: docker
+    # The Dockerfile is in this folder, not in the repository root.
+    rootDir: backend
     plan: free
     envVars:
       - key: SPRING_PROFILES_ACTIVE
@@ -37,4 +39,9 @@ services:
         generateValue: true
       # Render asks for this value when the blueprint is created.
       - key: REBRICKABLE_API_KEY
+        sync: false
+      # Passwords of the accounts created at startup, instead of the defaults.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: USER_PASSWORD
         sync: false
