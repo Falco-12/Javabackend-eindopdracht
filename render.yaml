@@ -9,8 +9,6 @@ services:
   - type: web
     name: lego-backend
     runtime: docker
-    # The Dockerfile is in this folder, not in the repository root.
-    rootDir: backend
     plan: free
     envVars:
       - key: SPRING_PROFILES_ACTIVE
