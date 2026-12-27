@@ -16,6 +16,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.dto.LoginRequest;
 import be.vives.ti.dto.RegisterRequest;
 import be.vives.ti.dto.TokenResponse;
@@ -38,6 +39,8 @@ public class AuthController {
 
 	@PostMapping("/register")
 	@ResponseStatus(HttpStatus.CREATED)
+	@ApiErrors.BadRequest
+	@ApiErrors.Conflict
 	@Operation(summary = "Public: register a new account with the USER role")
 	public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
 		UserResponse created = userService.register(request);
@@ -50,6 +53,9 @@ public class AuthController {
 	}
 
 	@PostMapping("/login")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
 	@Operation(summary = "Public: log in and receive a JWT")
 	public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
 		return ResponseEntity.ok(authService.login(request));

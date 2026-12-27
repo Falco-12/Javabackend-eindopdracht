@@ -20,6 +20,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import io.swagger.v3.oas.annotations.Operation;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.dto.WishlistRequest;
 import be.vives.ti.dto.WishlistResponse;
 import be.vives.ti.security.CurrentUserId;
@@ -36,12 +37,18 @@ public class WishlistController {
 	}
 
 	@GetMapping
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.Unauthorized
 	@Operation(summary = "USER: list your wishlist items")
 	public ResponseEntity<List<WishlistResponse>> getAll(@CurrentUserId Long userId) {
 		return ResponseEntity.ok(wishlistService.findAll(userId));
 	}
 
 	@GetMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: one of your wishlist items")
 	public ResponseEntity<WishlistResponse> getOne(@CurrentUserId Long userId, @PathVariable Long id) {
 		return ResponseEntity.ok(wishlistService.findById(userId, id));
@@ -49,6 +56,11 @@ public class WishlistController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.Conflict
+	@ApiErrors.UnusableData
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "USER: add a wishlist item")
 	public ResponseEntity<WishlistResponse> create(@CurrentUserId Long userId, @Valid @RequestBody WishlistRequest request) {
 		WishlistResponse created = wishlistService.create(userId, request);
@@ -61,6 +73,13 @@ public class WishlistController {
 	}
 
 	@PutMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
+	@ApiErrors.Conflict
+	@ApiErrors.UnusableData
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "USER: update a wishlist item")
 	public ResponseEntity<WishlistResponse> update(
 			@CurrentUserId Long userId, @PathVariable Long id, @Valid @RequestBody WishlistRequest request) {
@@ -69,6 +88,9 @@ public class WishlistController {
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: delete a wishlist item")
 	public ResponseEntity<Void> delete(@CurrentUserId Long userId, @PathVariable Long id) {
 		wishlistService.delete(userId, id);

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.service.ReviewService;
 
 @RestController
@@ -24,6 +25,10 @@ public class AdminReviewController {
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.Forbidden
+	@ApiErrors.NotFound
 	@Operation(summary = "ADMIN: delete any review")
 	public ResponseEntity<Void> deleteReview(@PathVariable Long id) {
 		reviewService.deleteAsAdmin(id);

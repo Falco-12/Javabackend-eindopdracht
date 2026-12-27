@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import io.swagger.v3.oas.annotations.Operation;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.dto.CollectionRequest;
 import be.vives.ti.dto.CollectionResponse;
 import be.vives.ti.security.CurrentUserId;
@@ -38,6 +39,9 @@ public class CollectionController {
 	}
 
 	@GetMapping
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
 	@Operation(summary = "USER: list your collections, optionally filtered on part of the name")
 	public ResponseEntity<List<CollectionResponse>> getCollections(
 			@CurrentUserId Long userId, @RequestParam(required = false) @Size(max = 255) String name) {
@@ -45,6 +49,10 @@ public class CollectionController {
 	}
 
 	@GetMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: one of your collections")
 	public ResponseEntity<CollectionResponse> getCollection(@CurrentUserId Long userId, @PathVariable Long id) {
 		return ResponseEntity.ok(collectionService.findById(userId, id));
@@ -52,6 +60,8 @@ public class CollectionController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
 	@Operation(summary = "USER: create a collection")
 	public ResponseEntity<CollectionResponse> createCollection(
 			@CurrentUserId Long userId, @Valid @RequestBody CollectionRequest request) {
@@ -65,6 +75,10 @@ public class CollectionController {
 	}
 
 	@PutMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: update a collection")
 	public ResponseEntity<CollectionResponse> updateCollection(
 			@CurrentUserId Long userId, @PathVariable Long id, @Valid @RequestBody CollectionRequest request) {
@@ -73,6 +87,10 @@ public class CollectionController {
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
+	@ApiErrors.Conflict
 	@Operation(summary = "USER: delete a collection and its items")
 	public ResponseEntity<Void> deleteCollection(@CurrentUserId Long userId, @PathVariable Long id) {
 		collectionService.delete(userId, id);

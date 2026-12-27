@@ -9,8 +9,8 @@ externe [Rebrickable API](https://rebrickable.com/api/). De oorspronkelijke opdr
 
 | | URL |
 |---|---|
-| API | _in te vullen na deploy_ |
-| Swagger UI | _in te vullen na deploy_`/swagger-ui.html` |
+| API | https://lego-backend-sq9t.onrender.com|
+| Swagger UI | https://lego-backend-sq9t.onrender.com/swagger-ui.html` |
 
 ## Standaardgebruikers
 
@@ -47,7 +47,7 @@ $env:REBRICKABLE_API_KEY = "jouw-key"
 mvn spring-boot:run
 ```
 
-- Swagger UI: http://localhost:8080/swagger-ui.html
+- Swagger UI: http://localhost:8080/swagger-ui.html (op Render: https://lego-backend-sq9t.onrender.com/swagger-ui.html)
 - H2-console: http://localhost:8080/h2-console (JDBC-URL `jdbc:h2:mem:legodev`, gebruiker `sa`, geen wachtwoord)
 
 Zonder API-key start de applicatie ook, maar geeft alles wat Rebrickable nodig heeft `502`.
@@ -178,8 +178,6 @@ De tests hebben geen netwerk, API-key of externe database nodig.
 1. Push de repository naar GitHub.
 2. Kies in Render **New > Blueprint** en selecteer de repository. `render.yaml` maakt de webservice en de database aan.
 3. Vul `REBRICKABLE_API_KEY` in wanneer Render erom vraagt. `JWT_SECRET` wordt automatisch gegenereerd.
-4. Vul de publieke URL's bovenaan deze README in.
 
-Let op bij het gratis plan: de service valt in slaap zonder verkeer (de eerste request duurt dan lang) en
-de gratis database vervalt na een beperkte periode. Controleer dat ze nog bestaat op het moment van je
-verdediging.
+
+

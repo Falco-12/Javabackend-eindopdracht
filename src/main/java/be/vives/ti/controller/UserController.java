@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.dto.UserResponse;
 import be.vives.ti.security.CurrentUserId;
 import be.vives.ti.service.UserService;
@@ -29,18 +30,30 @@ public class UserController {
 	}
 
 	@GetMapping("/me")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER, ADMIN: your own account")
 	public ResponseEntity<UserResponse> getCurrentUser(@CurrentUserId Long userId) {
 		return ResponseEntity.ok(userService.findById(userId));
 	}
 
 	@GetMapping
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.Unauthorized
+	@ApiErrors.Forbidden
 	@Operation(summary = "ADMIN: list all users")
 	public ResponseEntity<List<UserResponse>> getUsers() {
 		return ResponseEntity.ok(userService.findAll());
 	}
 
 	@PutMapping("/{id}/admin")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.Forbidden
+	@ApiErrors.NotFound
+	@ApiErrors.Conflict
 	@Operation(summary = "ADMIN: give a user the ADMIN role")
 	public ResponseEntity<UserResponse> makeAdmin(@PathVariable Long id) {
 		return ResponseEntity.ok(userService.promote(id));
@@ -48,6 +61,11 @@ public class UserController {
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.Forbidden
+	@ApiErrors.NotFound
+	@ApiErrors.Conflict
 	@Operation(summary = "ADMIN: delete a user and all their data")
 	public ResponseEntity<Void> deleteUser(@CurrentUserId Long userId, @PathVariable Long id) {
 		userService.delete(userId, id);

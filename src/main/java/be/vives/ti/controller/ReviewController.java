@@ -20,6 +20,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import io.swagger.v3.oas.annotations.Operation;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.dto.ReviewRequest;
 import be.vives.ti.dto.ReviewResponse;
 import be.vives.ti.security.CurrentUserId;
@@ -36,12 +37,18 @@ public class ReviewController {
 	}
 
 	@GetMapping
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.Unauthorized
 	@Operation(summary = "USER: list your reviews")
 	public ResponseEntity<List<ReviewResponse>> getAll(@CurrentUserId Long userId) {
 		return ResponseEntity.ok(reviewService.findAll(userId));
 	}
 
 	@GetMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: one of your reviews")
 	public ResponseEntity<ReviewResponse> getOne(@CurrentUserId Long userId, @PathVariable Long id) {
 		return ResponseEntity.ok(reviewService.findById(userId, id));
@@ -49,6 +56,11 @@ public class ReviewController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.Conflict
+	@ApiErrors.UnusableData
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "USER: add a review")
 	public ResponseEntity<ReviewResponse> create(@CurrentUserId Long userId, @Valid @RequestBody ReviewRequest request) {
 		ReviewResponse created = reviewService.create(userId, request);
@@ -61,6 +73,13 @@ public class ReviewController {
 	}
 
 	@PutMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
+	@ApiErrors.Conflict
+	@ApiErrors.UnusableData
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "USER: update a review")
 	public ResponseEntity<ReviewResponse> update(
 			@CurrentUserId Long userId, @PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
@@ -69,6 +88,9 @@ public class ReviewController {
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: delete a review")
 	public ResponseEntity<Void> delete(@CurrentUserId Long userId, @PathVariable Long id) {
 		reviewService.delete(userId, id);

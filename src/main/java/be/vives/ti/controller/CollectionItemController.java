@@ -20,6 +20,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import io.swagger.v3.oas.annotations.Operation;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.dto.CollectionItemRequest;
 import be.vives.ti.dto.CollectionItemResponse;
 import be.vives.ti.security.CurrentUserId;
@@ -36,6 +37,10 @@ public class CollectionItemController {
 	}
 
 	@GetMapping
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: list the items of a collection")
 	public ResponseEntity<List<CollectionItemResponse>> getItems(
 			@CurrentUserId Long userId, @PathVariable Long collectionId) {
@@ -43,6 +48,10 @@ public class CollectionItemController {
 	}
 
 	@GetMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: one item of a collection")
 	public ResponseEntity<CollectionItemResponse> getItem(
 			@CurrentUserId Long userId, @PathVariable Long collectionId, @PathVariable Long id) {
@@ -51,6 +60,11 @@ public class CollectionItemController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
+	@ApiErrors.UnusableData
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "USER: add a set to a collection")
 	public ResponseEntity<CollectionItemResponse> createItem(
 			@CurrentUserId Long userId,
@@ -66,6 +80,12 @@ public class CollectionItemController {
 	}
 
 	@PutMapping("/{id}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
+	@ApiErrors.UnusableData
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "USER: update an item")
 	public ResponseEntity<CollectionItemResponse> updateItem(
 			@CurrentUserId Long userId,
@@ -77,6 +97,9 @@ public class CollectionItemController {
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@ApiErrors.BadRequest
+	@ApiErrors.Unauthorized
+	@ApiErrors.NotFound
 	@Operation(summary = "USER: remove an item from a collection")
 	public ResponseEntity<Void> deleteItem(
 			@CurrentUserId Long userId, @PathVariable Long collectionId, @PathVariable Long id) {

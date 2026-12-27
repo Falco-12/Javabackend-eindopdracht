@@ -7,16 +7,19 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 
+import be.vives.ti.config.ApiErrors;
 import be.vives.ti.dto.LegoSetPageResponse;
 import be.vives.ti.dto.LegoSetResponse;
 import be.vives.ti.dto.PartResponse;
@@ -40,6 +43,10 @@ public class LegoSetController {
 	}
 
 	@GetMapping
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.NotFound
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "Public: all sets from Rebrickable, per page, optionally filtered and sorted")
 	public ResponseEntity<LegoSetPageResponse> getSets(
 			@Valid SetSearchRequest filter,
@@ -49,6 +56,10 @@ public class LegoSetController {
 	}
 
 	@GetMapping("/{setNumber}")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.NotFound
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "Public: details of one set")
 	public ResponseEntity<LegoSetResponse> getSet(
 			@PathVariable @Pattern(regexp = SetNumbers.PATTERN, message = SetNumbers.MESSAGE) String setNumber) {
@@ -56,6 +67,10 @@ public class LegoSetController {
 	}
 
 	@GetMapping("/{setNumber}/parts")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
+	@ApiErrors.NotFound
+	@ApiErrors.ExternalApiFailed
 	@Operation(summary = "Public: the parts of one set")
 	public ResponseEntity<List<PartResponse>> getParts(
 			@PathVariable @Pattern(regexp = SetNumbers.PATTERN, message = SetNumbers.MESSAGE) String setNumber) {
@@ -63,6 +78,8 @@ public class LegoSetController {
 	}
 
 	@GetMapping("/{setNumber}/reviews")
+	@ResponseStatus(HttpStatus.OK)
+	@ApiErrors.BadRequest
 	@Operation(summary = "Public: all reviews of one set")
 	public ResponseEntity<List<ReviewResponse>> getReviews(
 			@PathVariable @Pattern(regexp = SetNumbers.PATTERN, message = SetNumbers.MESSAGE) String setNumber) {
